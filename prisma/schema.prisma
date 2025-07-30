@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(cuid()) // Clerk ID
+  username       String          @unique
+  email          String?
+  displayName    String?
+  avatarUrl      String?
+  bio            String?
+  role           Role            @default(USER)
+  createdAt      DateTime        @default(now())
+
+  rooms          LiveRoom[]      @relation("RoomOwner")
+  songRequests   SongRequest[]   @relation("RequestSender")
+  blockedEntries BlockedUser[]   @relation("BlockedViewer")
+  feedbacks      UserFeedback[]
+}
+
+model LiveRoom {
+  id              String         @id @default(cuid())
+  code            String         @unique  // Google Meet-style room code
+  title           String?
+  description     String?
+  isPublic        Boolean        @default(true)
+  requireApproval Boolean        @default(false)
+  status          RoomStatus     @default(ACTIVE)
+  currentSongId   String?        // Track currently playing song
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  ownerId         String
+  owner           User           @relation("RoomOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  songRequests    SongRequest[]  @relation("RoomRequests")
+  playlistQueue   PlaylistItem[] @relation("RoomPlaylist")
+  blockedUsers    BlockedUser[]
+
+  @@map("StreamerRoom") // Keep existing table name for migration compatibility
+}
+
+model SongRequest {
+  id           String        @id @default(cuid())
+  youtubeUrl   String
+  youtubeId    String?       // Extract YouTube video ID for player
+  title        String?       // Song title from YouTube API
+  duration     Int?          // Duration in seconds
+  thumbnail    String?       // Thumbnail URL
+  message      String?       // Optional message from requester
+  status       RequestStatus @default(PENDING)
+  isPinned     Boolean       @default(false)
+  requestedAt  DateTime      @default(now())
+  approvedAt   DateTime?     // When streamer approved
+  playedAt     DateTime?     // When song started playing
+
+  roomId       String
+  room         LiveRoom      @relation("RoomRequests", fields: [roomId], references: [id], onDelete: Cascade)
+
+  requesterId  String
+  requester    User          @relation("RequestSender", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  playlistItem PlaylistItem?
+}
+
+model PlaylistItem {
+  id            Int         @id @default(autoincrement())
+  position      Int         // Order in playlist (0-based)
+  isCurrent     Boolean     @default(false)
+  isPlayed      Boolean     @default(false)
+  playedAt      DateTime?   // When this item was played
+  addedAt       DateTime    @default(now())
+
+  roomId        String
+  room          LiveRoom    @relation("RoomPlaylist", fields: [roomId], references: [id], onDelete: Cascade)
+
+  songRequestId String      @unique
+  songRequest   SongRequest @relation(fields: [songRequestId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, position])
+}
+
+model BlockedUser {
+  id         String    @id @default(cuid())
+  roomId     String
+  userId     String
+  reason     String?   // Optional reason for blocking
+  blockedAt  DateTime  @default(now())
+
+  room       LiveRoom  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user       User      @relation("BlockedViewer", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+}
+
+model UserFeedback {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      FeedbackType
+  message   String
+  context   String?
+  createdAt DateTime     @default(now())
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum RoomStatus {
+  ACTIVE
+  PENDING
+  BANNED
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SKIPPED
+  PLAYING
+  DONE
+}
+
+enum FeedbackType {
+  BUG
+  SUGGESTION
+  COMMENT
+}
