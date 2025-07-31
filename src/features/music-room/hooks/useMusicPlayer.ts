@@ -54,6 +54,10 @@ export function useMusicPlayer() {
     musicPlayer.removeFromQueue(songId);
   }, []);
 
+  const reorderQueue = useCallback((fromIndex: number, toIndex: number) => {
+    musicPlayer.reorderQueue(fromIndex, toIndex);
+  }, []);
+
   const togglePlayPause = useCallback(() => {
     const currentState = musicPlayer.getPlaybackState();
     console.log('🚀 ~ useMusicPlayer ~ currentState:', currentState);
@@ -74,6 +78,7 @@ export function useMusicPlayer() {
     seekTo,
     addToQueue,
     removeFromQueue,
+    reorderQueue,
     togglePlayPause
   };
 }

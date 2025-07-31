@@ -6,6 +6,7 @@ import NowPlaying from './NowPlaying';
 import SongLists from './SongLists';
 import UsersSidebar from './UsersSidebar';
 import FeedbackDialog from './FeedbackDialog';
+import { useMusicPlayer } from '../hooks/useMusicPlayer';
 import type {
   Room,
   Song,
@@ -53,19 +54,28 @@ export default function RoomPage({
   const [roomSettings, setRoomSettings] = useState<RoomSettings>(room.settings);
   const [currentJoinRequests, setCurrentJoinRequests] =
     useState<JoinRequest[]>(joinRequests);
+  const [localSongs, setLocalSongs] = useState<Song[]>(songs);
+
+  // Update local songs when props change
+  useEffect(() => {
+    setLocalSongs(songs);
+  }, [songs]);
+
+  // Music player hook
+  const { reorderQueue } = useMusicPlayer();
 
   // Filter songs by status - useMemo to prevent unnecessary re-calculations
   const pendingSongs = useMemo(
-    () => songs.filter((song) => song.status === 'pending'),
-    [songs]
+    () => localSongs.filter((song) => song.status === 'pending'),
+    [localSongs]
   );
   const approvedSongs = useMemo(
-    () => songs.filter((song) => song.status === 'approved'),
-    [songs]
+    () => localSongs.filter((song) => song.status === 'approved'),
+    [localSongs]
   );
   const playedSongs = useMemo(
-    () => songs.filter((song) => song.status === 'played'),
-    [songs]
+    () => localSongs.filter((song) => song.status === 'played'),
+    [localSongs]
   );
 
   const handleSongSubmit = () => {
@@ -129,6 +139,43 @@ export default function RoomPage({
     console.log('Rejected all join requests');
   };
 
+  const handleReorderQueue = useCallback(
+    (fromIndex: number, toIndex: number) => {
+      console.log('🚀 handleReorderQueue called:', fromIndex, '->', toIndex);
+
+      // Get current approved songs
+      const currentApprovedSongs = localSongs.filter(
+        (song) => song.status === 'approved'
+      );
+      console.log(
+        'Current approved songs:',
+        currentApprovedSongs.map((s) => s.title)
+      );
+
+      // Reorder the approved songs array
+      const reorderedApprovedSongs = [...currentApprovedSongs];
+      const [movedSong] = reorderedApprovedSongs.splice(fromIndex, 1);
+      reorderedApprovedSongs.splice(toIndex, 0, movedSong);
+
+      console.log(
+        'Reordered approved songs:',
+        reorderedApprovedSongs.map((s) => s.title)
+      );
+
+      // Update the order to match the reordered approved songs
+      const finalSongs = [
+        ...localSongs.filter((song) => song.status !== 'approved'),
+        ...reorderedApprovedSongs
+      ];
+
+      setLocalSongs(finalSongs);
+
+      // Also update the music player queue
+      reorderQueue(fromIndex, toIndex);
+    },
+    [localSongs, reorderQueue]
+  );
+
   return (
     <div className='flex h-screen flex-col overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900'>
       {/* Enhanced Animated Background */}
@@ -185,6 +232,7 @@ export default function RoomPage({
                   onApproveSong={approveSong}
                   onRejectSong={rejectSong}
                   onPlayNow={addToQueue}
+                  onReorderQueue={handleReorderQueue}
                 />
               </div>
             </div>

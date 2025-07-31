@@ -283,6 +283,15 @@ export class MusicPlayerService {
     this.notifyListeners();
   }
 
+  public reorderQueue(fromIndex: number, toIndex: number) {
+    const newQueue = [...this.playbackState.queue];
+    const [movedItem] = newQueue.splice(fromIndex, 1);
+    newQueue.splice(toIndex, 0, movedItem);
+    
+    this.playbackState.queue = newQueue;
+    this.notifyListeners();
+  }
+
   public getPlaybackState(): PlaybackState {
     return { ...this.playbackState };
   }

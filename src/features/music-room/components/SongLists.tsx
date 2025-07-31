@@ -6,6 +6,23 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Check, X, Clock, Music, GripVertical, Play } from 'lucide-react';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import type { Song } from '../utils/types';
 
 interface SongListsProps {
@@ -17,6 +34,94 @@ interface SongListsProps {
   onApproveSong: (songId: string) => void;
   onRejectSong: (songId: string) => void;
   onPlayNow?: (song: Song) => void;
+  onReorderQueue?: (fromIndex: number, toIndex: number) => void;
+}
+
+interface SortableSongItemProps {
+  song: Song;
+  index: number;
+  canModerate: boolean;
+  onPlayNow?: (song: Song) => void;
+}
+
+function SortableSongItem({
+  song,
+  index,
+  canModerate,
+  onPlayNow
+}: SortableSongItemProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id: song.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`group flex items-center space-x-4 rounded-lg border border-green-500/20 bg-white/5 p-4 transition-all duration-200 hover:border-green-500/40 hover:bg-green-500/10 ${
+        isDragging ? 'z-50 shadow-2xl' : ''
+      }`}
+    >
+      {canModerate && (
+        <div
+          {...attributes}
+          {...listeners}
+          className='cursor-grab active:cursor-grabbing'
+        >
+          <GripVertical className='h-4 w-4 text-white/40 transition-colors duration-200 hover:text-white/70' />
+        </div>
+      )}
+      <div className='flex h-8 w-8 items-center justify-center rounded-full bg-green-500/20 text-sm font-medium text-green-300 transition-colors duration-200 group-hover:bg-green-500/30'>
+        {index + 1}
+      </div>
+      <div className='relative overflow-hidden rounded-lg'>
+        <Image
+          src={song.thumbnail || '/placeholder.svg'}
+          alt={song.title}
+          width={64}
+          height={64}
+          className='h-16 w-16 rounded-lg object-cover transition-transform duration-300 group-hover:scale-105'
+        />
+        <div className='absolute top-1 right-1 rounded bg-green-500/80 px-1 py-0.5 text-xs text-white backdrop-blur-sm'>
+          #{index + 1}
+        </div>
+      </div>
+      <div className='flex-1'>
+        <h4 className='font-medium text-white'>{song.title}</h4>
+        <p className='text-sm text-white/60'>Bởi {song.requester}</p>
+        {song.message && (
+          <p className='mt-1 text-sm text-white/80 italic'>
+            &quot;{song.message}&quot;
+          </p>
+        )}
+      </div>
+      <div className='flex items-center space-x-2'>
+        <Badge variant='outline' className='border-white/20 text-white/60'>
+          {song.repeatCount}x
+        </Badge>
+        {onPlayNow && (
+          <Button
+            size='sm'
+            onClick={() => onPlayNow(song)}
+            className='border-purple-500/30 bg-purple-500/20 text-purple-300 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-purple-500/30 hover:shadow-purple-500/25'
+          >
+            <Play className='h-4 w-4' />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default function SongLists({
@@ -27,9 +132,33 @@ export default function SongLists({
   userRole,
   onApproveSong,
   onRejectSong,
-  onPlayNow
+  onPlayNow,
+  onReorderQueue
 }: SongListsProps) {
   const canModerate = userRole === 'host' || userRole === 'moderator';
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+    const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id && onReorderQueue) {
+      const oldIndex = approvedSongs.findIndex((song) => song.id === active.id);
+      const newIndex = approvedSongs.findIndex((song) => song.id === over?.id);
+      
+      console.log('🚀 Drag end - reordering from', oldIndex, 'to', newIndex);
+      onReorderQueue(oldIndex, newIndex);
+    }
+  };
 
   return (
     <Card className='flex h-full flex-col border-white/20 bg-gradient-to-br from-white/10 to-white/5 shadow-xl backdrop-blur-xl transition-all duration-300 hover:border-white/30 hover:shadow-2xl'>
@@ -131,59 +260,30 @@ export default function SongLists({
 
           <TabsContent
             value='approved'
-            className='scrollbar-thin scrollbar-track-white/5 scrollbar-thumb-white/20 mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto pr-2'
+            className='scrollbar-thin scrollbar-track-white/5 scrollbar-thumb-white/20 mt-4 min-h-0 flex-1 overflow-y-auto pr-2'
           >
-            {approvedSongs.map((song, index) => (
-              <div
-                key={song.id}
-                className='group flex items-center space-x-4 rounded-lg border border-green-500/20 bg-white/5 p-4 transition-all duration-200 hover:border-green-500/40 hover:bg-green-500/10'
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={approvedSongs.map((song) => song.id)}
+                strategy={verticalListSortingStrategy}
               >
-                {canModerate && (
-                  <GripVertical className='h-4 w-4 cursor-move text-white/40 transition-colors duration-200 hover:text-white/70' />
-                )}
-                <div className='flex h-8 w-8 items-center justify-center rounded-full bg-green-500/20 text-sm font-medium text-green-300 transition-colors duration-200 group-hover:bg-green-500/30'>
-                  {index + 1}
+                <div className="space-y-3">
+                  {approvedSongs.map((song, index) => (
+                    <SortableSongItem
+                      key={song.id}
+                      song={song}
+                      index={index}
+                      canModerate={canModerate}
+                      onPlayNow={onPlayNow}
+                    />
+                  ))}
                 </div>
-                <div className='relative overflow-hidden rounded-lg'>
-                  <Image
-                    src={song.thumbnail || '/placeholder.svg'}
-                    alt={song.title}
-                    width={64}
-                    height={64}
-                    className='h-16 w-16 rounded-lg object-cover transition-transform duration-300 group-hover:scale-105'
-                  />
-                  <div className='absolute top-1 right-1 rounded bg-green-500/80 px-1 py-0.5 text-xs text-white backdrop-blur-sm'>
-                    #{index + 1}
-                  </div>
-                </div>
-                <div className='flex-1'>
-                  <h4 className='font-medium text-white'>{song.title}</h4>
-                  <p className='text-sm text-white/60'>Bởi {song.requester}</p>
-                  {song.message && (
-                    <p className='mt-1 text-sm text-white/80 italic'>
-                      &quot;{song.message}&quot;
-                    </p>
-                  )}
-                </div>
-                <div className='flex items-center space-x-2'>
-                  <Badge
-                    variant='outline'
-                    className='border-white/20 text-white/60'
-                  >
-                    {song.repeatCount}x
-                  </Badge>
-                  {onPlayNow && (
-                    <Button
-                      size='sm'
-                      onClick={() => onPlayNow(song)}
-                      className='border-purple-500/30 bg-purple-500/20 text-purple-300 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-purple-500/30 hover:shadow-purple-500/25'
-                    >
-                      <Play className='h-4 w-4' />
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ))}
+              </SortableContext>
+            </DndContext>
           </TabsContent>
 
           <TabsContent
