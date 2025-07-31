@@ -82,7 +82,7 @@ export const mockSongs: Song[] = [
     requester: 'StudentLife',
     thumbnail: '/placeholder.svg?height=80&width=80&text=📚',
     message: 'Học bài cùng nhau!',
-    repeatCount: 1,
+    repeatCount: 3,
     status: 'approved',
     youtube_url: 'https://www.youtube.com/watch?v=xuP4g7IDgDM'
   },
