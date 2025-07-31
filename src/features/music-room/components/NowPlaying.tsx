@@ -71,6 +71,8 @@ export default function NowPlaying({
   const [currentRepeatCount, setCurrentRepeatCount] = useState(0);
   const [isRepeating, setIsRepeating] = useState(false);
   const [lastRepeatTime, setLastRepeatTime] = useState(0);
+  const [isInitializing, setIsInitializing] = useState(true);
+  const [isDataReady, setIsDataReady] = useState(false);
   const playerRef = useRef<any>(null);
 
   const currentSong = approvedSongs[currentIndex] || null;
@@ -121,6 +123,67 @@ export default function NowPlaying({
       );
     }
   }, [currentSong?.id]);
+
+  // Determine when everything is ready for user interaction
+  useEffect(() => {
+    const hasBasicData = currentSong && approvedSongs.length > 0;
+    const hasVideoInfo = !youtubeLoading || !!videoInfo;
+    const componentReady = !isInitializing;
+
+    const ready = hasBasicData && hasVideoInfo && componentReady;
+
+    if (ready !== isDataReady) {
+      console.log('📊 Data ready state changed:', ready);
+      console.log(
+        '- Has basic data:',
+        hasBasicData,
+        '(currentSong:',
+        !!currentSong,
+        'approvedSongs:',
+        approvedSongs.length,
+        ')'
+      );
+      console.log(
+        '- Has video info:',
+        hasVideoInfo,
+        '(loading:',
+        youtubeLoading,
+        'info:',
+        !!videoInfo,
+        ')'
+      );
+      console.log(
+        '- Component ready:',
+        componentReady,
+        '(initializing:',
+        isInitializing,
+        ')'
+      );
+      setIsDataReady(ready);
+
+      if (ready) {
+        console.log('🎉 Everything is ready! Component is now interactive.');
+      }
+    }
+  }, [
+    currentSong,
+    approvedSongs.length,
+    youtubeLoading,
+    videoInfo,
+    isInitializing,
+    isDataReady
+  ]);
+
+  // Component initialization delay
+  useEffect(() => {
+    // Allow some time for component to settle before allowing interaction
+    const timer = setTimeout(() => {
+      console.log('🚀 Component initialization completed');
+      setIsInitializing(false);
+    }, 1000); // Allow time for data to settle
+
+    return () => clearTimeout(timer);
+  }, []);
 
   // Player handlers
   const handlePlay = useCallback(() => {
@@ -332,14 +395,14 @@ export default function NowPlaying({
     console.log('🎵 Player ready for:', currentSong?.title);
     setIsPlayerReady(true);
 
-    // Auto-play if was playing before (for song transitions)
-    if (isPlaying) {
+    // Auto-play if was playing before (for song transitions) AND data is ready
+    if (isPlaying && isDataReady) {
       console.log('🎵 Auto-starting playback after ready');
       setTimeout(() => {
         setIsPlaying(true);
       }, 100);
     }
-  }, [currentSong?.title, isPlaying]);
+  }, [currentSong?.title, isPlaying, isDataReady]);
 
   const handleStart = useCallback(() => {
     console.log('🎵 Video started playing:', currentSong?.title);
@@ -350,18 +413,27 @@ export default function NowPlaying({
     }
   }, [currentSong?.title, isRepeating]);
 
-  // Auto-start first song when list becomes available
+  // Auto-start first song when everything is ready (disabled for smooth loading)
+  // Users should manually start playback to ensure smooth experience
   useEffect(() => {
-    if (
-      approvedSongs.length > 0 &&
-      currentIndex === 0 &&
-      !isPlaying &&
-      isPlayerReady
-    ) {
-      console.log('🎵 Auto-starting first song');
-      setIsPlaying(true);
-    }
-  }, [approvedSongs.length, currentIndex, isPlaying, isPlayerReady]);
+    // Disabled auto-play to prevent premature playback during page load
+    // if (
+    //   approvedSongs.length > 0 &&
+    //   currentIndex === 0 &&
+    //   !isPlaying &&
+    //   isPlayerReady &&
+    //   isDataReady
+    // ) {
+    //   console.log('🎵 Auto-starting first song');
+    //   setIsPlaying(true);
+    // }
+  }, [
+    approvedSongs.length,
+    currentIndex,
+    isPlaying,
+    isPlayerReady,
+    isDataReady
+  ]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -375,10 +447,19 @@ export default function NowPlaying({
 
   // Control methods
   const togglePlayPause = () => {
+    if (!isDataReady) {
+      console.log('⏸️ Playback blocked - waiting for data to be ready');
+      return;
+    }
     setIsPlaying(!isPlaying);
   };
 
   const skipToNext = () => {
+    if (!isDataReady) {
+      console.log('⏸️ Skip blocked - waiting for data to be ready');
+      return;
+    }
+
     const nextIndex = currentIndex + 1;
     if (nextIndex < approvedSongs.length) {
       const wasPlaying = isPlaying;
@@ -386,6 +467,7 @@ export default function NowPlaying({
       setCurrentIndex(nextIndex);
       setCurrentTime(0);
       setIsPlayerReady(false);
+      setIsDataReady(false); // Will become ready again after song loads
 
       // Reset repeat count for new song
       const nextSong = approvedSongs[nextIndex];
@@ -417,6 +499,11 @@ export default function NowPlaying({
   };
 
   const toggleRepeatMode = () => {
+    if (!isDataReady) {
+      console.log('⏸️ Repeat toggle blocked - waiting for data to be ready');
+      return;
+    }
+
     setIsRepeatMode(!isRepeatMode);
     console.log('🔁 Repeat mode toggled:', !isRepeatMode);
 
@@ -445,8 +532,24 @@ export default function NowPlaying({
     return (displayData.currentTime / displayData.duration) * 100;
   }, [displayData?.currentTime, displayData?.duration]);
 
-  // Show skeleton while loading
-  if (!currentSong || !displayData) {
+  // Show a brief "Ready!" indicator when just became ready
+  const [showReadyIndicator, setShowReadyIndicator] = useState(false);
+  useEffect(() => {
+    if (isDataReady && !showReadyIndicator) {
+      setShowReadyIndicator(true);
+      console.log('✨ Everything is ready! User can now interact.');
+
+      // Hide the indicator after a short time
+      const timer = setTimeout(() => {
+        setShowReadyIndicator(false);
+      }, 3000); // Show longer so user notices
+
+      return () => clearTimeout(timer);
+    }
+  }, [isDataReady, showReadyIndicator]);
+
+  // Show skeleton while loading or initializing
+  if (!currentSong || !displayData || !isDataReady) {
     return (
       <Card className='hover:shadow-3xl overflow-hidden border-white/20 bg-gradient-to-br from-white/10 to-white/5 shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-white/30'>
         <CardHeader className='flex items-center justify-between'>
@@ -464,7 +567,28 @@ export default function NowPlaying({
           </div>
         </CardHeader>
         <CardContent>
-          <NowPlayingSkeleton />
+          <div className='py-8 text-center'>
+            <div className='mb-4'>
+              <div className='mx-auto h-16 w-16 animate-spin rounded-full border-4 border-purple-400 border-t-transparent'></div>
+            </div>
+            <div className='space-y-2 text-white/80'>
+              <p className='text-lg font-semibold'>Preparing your music...</p>
+              <div className='space-y-1 text-sm'>
+                {isInitializing && <p>• Initializing player...</p>}
+                {!currentSong && <p>• Loading song data...</p>}
+                {youtubeLoading && <p>• Fetching video information...</p>}
+                {currentSong && !isInitializing && !youtubeLoading && (
+                  <p>• Finalizing setup...</p>
+                )}
+              </div>
+              <div className='mt-4 text-xs text-white/60'>
+                <p>
+                  Please wait while we prepare everything for the best
+                  experience
+                </p>
+              </div>
+            </div>
+          </div>
         </CardContent>
       </Card>
     );
@@ -480,10 +604,12 @@ export default function NowPlaying({
           Đang phát
         </CardTitle>
         <div className='flex items-center space-x-2'>
-          <Badge className='animate-pulse border-green-500/30 bg-green-500/20 text-green-300 shadow-lg'>
+          <Badge
+            className={`border-green-500/30 bg-green-500/20 text-green-300 shadow-lg ${isDataReady ? 'animate-pulse' : 'opacity-50'}`}
+          >
             <div className='flex items-center'>
               <div className='mr-1 h-2 w-2 rounded-full bg-green-400'></div>
-              Live
+              {isDataReady ? 'Live' : 'Loading...'}
             </div>
           </Badge>
           {queueLength > 0 && (
@@ -514,7 +640,7 @@ export default function NowPlaying({
                 key={`${currentSong.id}-${currentIndex}`}
                 ref={playerRef}
                 src={currentSong.youtube_url}
-                playing={isPlaying}
+                playing={isPlaying && isDataReady} // Only play when data is ready
                 controls={true}
                 width='100%'
                 height='100%'
@@ -578,14 +704,7 @@ export default function NowPlaying({
               </div>
             )}
 
-            {/* Repeat mode indicator */}
-            {isRepeatMode && (
-              <div className='mt-2 flex items-center rounded-lg border border-cyan-400/20 bg-cyan-500/10 p-3 text-sm text-cyan-300'>
-                <Repeat className='mr-2 h-4 w-4 animate-pulse' />
-                Repeat mode active: {displayData.repeatCount}/
-                {displayData.originalRepeatCount} plays remaining
-              </div>
-            )}
+            
           </div>
         </div>
 
