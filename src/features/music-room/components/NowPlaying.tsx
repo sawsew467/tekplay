@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,7 +12,8 @@ import {
   Repeat,
   Shuffle,
   Volume2,
-  MessageSquare
+  MessageSquare,
+  ListMusic
 } from 'lucide-react';
 import type { CurrentSong } from '../utils/types';
 import SongRequestDialog from './SongRequestDialog';
@@ -21,7 +21,7 @@ import SongRequestDialog from './SongRequestDialog';
 interface NowPlayingProps {
   currentSong: CurrentSong;
   isPlaying: boolean;
-  setIsPlaying: (playing: boolean) => void;
+  setIsPlaying: () => void;
   userRole: 'host' | 'moderator' | 'participant';
   // Song request props
   newSongUrl: string;
@@ -34,6 +34,8 @@ interface NowPlayingProps {
   setNickname: (nickname: string) => void;
   currentUserNickname?: string;
   onSongSubmit: () => void;
+  onSkip?: () => void;
+  queueLength?: number;
 }
 
 export default function NowPlaying({
@@ -50,7 +52,9 @@ export default function NowPlaying({
   nickname,
   setNickname,
   currentUserNickname,
-  onSongSubmit
+  onSongSubmit,
+  onSkip,
+  queueLength = 0
 }: NowPlayingProps) {
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -65,40 +69,76 @@ export default function NowPlaying({
           <Volume2 className='mr-2 h-5 w-5 text-purple-400' />
           Đang phát
         </CardTitle>
-        <Badge className='animate-pulse border-green-500/30 bg-green-500/20 text-green-300 shadow-lg'>
-          <div className='flex items-center'>
-            <div className='mr-1 h-2 w-2 rounded-full bg-green-400'></div>
-            Live
-          </div>
-        </Badge>
+        <div className='flex items-center space-x-2'>
+          <Badge className='animate-pulse border-green-500/30 bg-green-500/20 text-green-300 shadow-lg'>
+            <div className='flex items-center'>
+              <div className='mr-1 h-2 w-2 rounded-full bg-green-400'></div>
+              Live
+            </div>
+          </Badge>
+          {queueLength > 0 && (
+            <Badge className='border-purple-500/30 bg-purple-500/20 text-purple-300 shadow-lg'>
+              <div className='flex items-center'>
+                <ListMusic className='mr-1 h-3 w-3' />
+                {queueLength} in queue
+              </div>
+            </Badge>
+          )}
+        </div>
       </CardHeader>
       <CardContent>
         <div className='flex flex-col gap-6 md:flex-row'>
           <div className='flex-shrink-0'>
-            <div className='group relative overflow-hidden rounded-xl'>
-              <Image
-                src={currentSong.thumbnail || '/placeholder.svg'}
-                alt={currentSong.title}
-                width={128}
-                height={128}
-                className='h-32 w-32 rounded-xl object-cover transition-transform duration-300 group-hover:scale-105'
-              />
-              <div className='absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:opacity-100'>
-                <Button
-                  size='sm'
-                  variant='ghost'
-                  onClick={() => setIsPlaying(!isPlaying)}
-                  className='text-white shadow-lg transition-all duration-200 hover:scale-110 hover:bg-white/20'
-                >
-                  {isPlaying ? (
-                    <Pause className='h-6 w-6 drop-shadow-lg' />
-                  ) : (
-                    <Play className='h-6 w-6 drop-shadow-lg' />
-                  )}
-                </Button>
+            <div className='flex flex-col items-center space-y-3'>
+              <div className='group relative overflow-hidden rounded-xl'>
+                <Image
+                  src={currentSong.thumbnail || '/placeholder.svg'}
+                  alt={currentSong.title}
+                  width={128}
+                  height={128}
+                  className='h-32 w-32 rounded-xl object-cover transition-transform duration-300 group-hover:scale-105'
+                />
+                <div className='absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:opacity-100'>
+                  <Button
+                    size='sm'
+                    variant='ghost'
+                    onClick={setIsPlaying}
+                    className='text-white shadow-lg transition-all duration-200 hover:scale-110 hover:bg-white/20'
+                  >
+                    {isPlaying ? (
+                      <Pause className='h-6 w-6 drop-shadow-lg' />
+                    ) : (
+                      <Play className='h-6 w-6 drop-shadow-lg' />
+                    )}
+                  </Button>
+                </div>
+                {/* Animated border on hover */}
+                <div className='absolute inset-0 rounded-xl border-2 border-purple-400/0 transition-colors duration-300 group-hover:border-purple-400/50'></div>
               </div>
-              {/* Animated border on hover */}
-              <div className='absolute inset-0 rounded-xl border-2 border-purple-400/0 transition-colors duration-300 group-hover:border-purple-400/50'></div>
+              
+              {/* Play/Pause Button below thumbnail */}
+              <Button
+                onClick={setIsPlaying}
+                className={`w-full rounded-xl px-6 py-3 font-semibold shadow-lg transition-all duration-300 ${
+                  isPlaying
+                    ? 'border-orange-500/30 bg-gradient-to-r from-orange-500/20 to-red-500/20 text-orange-300 hover:from-orange-500/30 hover:to-red-500/30 hover:shadow-orange-500/25'
+                    : 'border-green-500/30 bg-gradient-to-r from-green-500/20 to-cyan-500/20 text-green-300 hover:from-green-500/30 hover:to-cyan-500/30 hover:shadow-green-500/25'
+                } hover:scale-105`}
+              >
+                <div className='flex items-center justify-center space-x-2'>
+                  {isPlaying ? (
+                    <>
+                      <Pause className='h-5 w-5' />
+                      <span>Tạm dừng</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className='h-5 w-5' />
+                      <span>Phát nhạc</span>
+                    </>
+                  )}
+                </div>
+              </Button>
             </div>
           </div>
 
@@ -142,6 +182,7 @@ export default function NowPlaying({
                   <Button
                     size='sm'
                     variant='outline'
+                    onClick={onSkip}
                     className='border-white/20 bg-white/10 text-white shadow-lg transition-all duration-200 hover:border-purple-400/50 hover:bg-white/20 hover:text-white hover:shadow-purple-500/25'
                   >
                     <SkipForward className='h-4 w-4' />

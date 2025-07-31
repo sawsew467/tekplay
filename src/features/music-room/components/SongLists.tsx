@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Check, X, Clock, Music, GripVertical } from 'lucide-react';
+import { Check, X, Clock, Music, GripVertical, Play } from 'lucide-react';
 import type { Song } from '../utils/types';
 
 interface SongListsProps {
@@ -16,6 +16,7 @@ interface SongListsProps {
   userRole: 'host' | 'moderator' | 'participant';
   onApproveSong: (songId: string) => void;
   onRejectSong: (songId: string) => void;
+  onPlayNow?: (song: Song) => void;
 }
 
 export default function SongLists({
@@ -25,7 +26,8 @@ export default function SongLists({
   requireApproval,
   userRole,
   onApproveSong,
-  onRejectSong
+  onRejectSong,
+  onPlayNow
 }: SongListsProps) {
   const canModerate = userRole === 'host' || userRole === 'moderator';
 
@@ -163,12 +165,23 @@ export default function SongLists({
                     </p>
                   )}
                 </div>
-                <Badge
-                  variant='outline'
-                  className='border-white/20 text-white/60'
-                >
-                  {song.repeatCount}x
-                </Badge>
+                <div className='flex items-center space-x-2'>
+                  <Badge
+                    variant='outline'
+                    className='border-white/20 text-white/60'
+                  >
+                    {song.repeatCount}x
+                  </Badge>
+                  {onPlayNow && (
+                    <Button
+                      size='sm'
+                      onClick={() => onPlayNow(song)}
+                      className='border-purple-500/30 bg-purple-500/20 text-purple-300 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-purple-500/30 hover:shadow-purple-500/25'
+                    >
+                      <Play className='h-4 w-4' />
+                    </Button>
+                  )}
+                </div>
               </div>
             ))}
           </TabsContent>

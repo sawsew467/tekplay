@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import RoomHeader from './RoomHeader';
 import NowPlaying from './NowPlaying';
 import SongLists from './SongLists';
 import UsersSidebar from './UsersSidebar';
 import FeedbackDialog from './FeedbackDialog';
+import SimpleMusicPlayer from './SimpleMusicPlayer';
 import type {
   Room,
   CurrentSong,
@@ -25,7 +26,7 @@ interface RoomPageProps {
 
 export default function RoomPage({
   room,
-  currentSong,
+  currentSong: initialCurrentSong,
   songs,
   users,
   joinRequests = []
@@ -46,7 +47,16 @@ export default function RoomPage({
       document.head.appendChild(style);
     }
   }
-  const [isPlaying, setIsPlaying] = useState(true);
+
+  // Simple music player state
+  const [currentSong, setCurrentSong] = useState<CurrentSong>(initialCurrentSong);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [playerState, setPlayerState] = useState({
+    currentTime: 0,
+    duration: 0,
+    queueLength: 0,
+  });
+
   const [showUsers, setShowUsers] = useState(false);
   const [newSongUrl, setNewSongUrl] = useState('');
   const [newSongMessage, setNewSongMessage] = useState('');
@@ -56,10 +66,32 @@ export default function RoomPage({
   const [currentJoinRequests, setCurrentJoinRequests] =
     useState<JoinRequest[]>(joinRequests);
 
-  // Filter songs by status
-  const pendingSongs = songs.filter((song) => song.status === 'pending');
-  const approvedSongs = songs.filter((song) => song.status === 'approved');
-  const playedSongs = songs.filter((song) => song.status === 'played');
+  // Filter songs by status - useMemo to prevent unnecessary re-calculations
+  const pendingSongs = useMemo(() => songs.filter((song) => song.status === 'pending'), [songs]);
+  const approvedSongs = useMemo(() => songs.filter((song) => song.status === 'approved'), [songs]);
+  const playedSongs = useMemo(() => songs.filter((song) => song.status === 'played'), [songs]);
+
+  // Simple player handlers - stable callbacks to prevent re-renders
+  const handlePlayingChange = useCallback((playing: boolean) => {
+    setIsPlaying(playing);
+  }, []);
+
+  const handleCurrentSongChange = useCallback((song: Song | null, currentTime: number, duration: number) => {
+    if (song) {
+      const currentSongData: CurrentSong = {
+        ...song,
+        currentTime,
+        duration,
+      };
+      setCurrentSong(currentSongData);
+    }
+    
+    setPlayerState({
+      currentTime,
+      duration,
+      queueLength: approvedSongs.length,
+    });
+  }, [approvedSongs.length]);
 
   const handleSongSubmit = () => {
     if (!newSongUrl) return;
@@ -69,12 +101,36 @@ export default function RoomPage({
     setNewSongRepeat(1);
   };
 
-  const approveSong = () => {
-    // TODO: Handle song approval
+  // Player control methods
+  const togglePlayPause = () => {
+    setIsPlaying(!isPlaying);
   };
 
-  const rejectSong = () => {
-    // TODO: Handle song rejection
+  const skipToNext = () => {
+    // Use global controls exposed by SimpleMusicPlayer
+    (window as any).musicPlayerControls?.skipToNext();
+  };
+
+  const addToQueue = (song: Song) => {
+    // Songs are automatically in queue when approved
+    console.log('Song is in approved queue:', song.title);
+  };
+
+  const approveSong = (songId: string) => {
+    // Find the song in pending list
+    const songToApprove = pendingSongs.find(song => song.id === songId);
+    if (songToApprove) {
+      // Update song status to approved (in real app, this would be an API call)
+      songToApprove.status = 'approved';
+      
+      console.log('Song approved:', songToApprove.title);
+      // The ReactMusicPlayer will automatically pick up approved songs
+    }
+  };
+
+  const rejectSong = (songId: string) => {
+    // In real app, this would be an API call to update song status
+    console.log('Song rejected:', songId);
   };
 
   const handleAcceptJoinRequest = (requestId: string) => {
@@ -142,7 +198,7 @@ export default function RoomPage({
               <NowPlaying
                 currentSong={currentSong}
                 isPlaying={isPlaying}
-                setIsPlaying={setIsPlaying}
+                setIsPlaying={togglePlayPause}
                 userRole={room.currentUser.role}
                 newSongUrl={newSongUrl}
                 setNewSongUrl={setNewSongUrl}
@@ -154,6 +210,8 @@ export default function RoomPage({
                 setNickname={setNickname}
                 currentUserNickname={room.currentUser.nickname}
                 onSongSubmit={handleSongSubmit}
+                onSkip={skipToNext}
+                queueLength={playerState.queueLength}
               />
 
               <div className='flex-1 overflow-hidden'>
@@ -165,6 +223,7 @@ export default function RoomPage({
                   userRole={room.currentUser.role}
                   onApproveSong={approveSong}
                   onRejectSong={rejectSong}
+                  onPlayNow={addToQueue}
                 />
               </div>
             </div>
@@ -186,6 +245,14 @@ export default function RoomPage({
         </div>
 
         <FeedbackDialog />
+        
+        {/* SimpleMusicPlayer - Hidden audio player */}
+        <SimpleMusicPlayer
+          approvedSongs={approvedSongs}
+          isPlaying={isPlaying}
+          onPlayingChange={handlePlayingChange}
+          onCurrentSongChange={handleCurrentSongChange}
+        />
       </div>
     </div>
   );

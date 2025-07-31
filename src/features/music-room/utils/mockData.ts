@@ -24,7 +24,9 @@ export const mockCurrentSong: CurrentSong = {
   currentTime: 45,
   repeatCount: 1,
   message: 'Chill cùng nhau nào! 🎧',
-  status: 'approved'
+  status: 'approved',
+  youtube_url:
+    'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
 };
 
 export const mockSongs: Song[] = [
@@ -36,7 +38,8 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🎷',
     message: 'Bài này hay lắm, mọi người nghe thử!',
     repeatCount: 1,
-    status: 'pending'
+    status: 'pending',
+    youtube_url: 'https://www.youtube.com/watch?v=xuP4g7IDgDM'
   },
   {
     id: '3',
@@ -45,7 +48,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🌧️',
     message: 'Thư giãn một chút',
     repeatCount: 2,
-    status: 'pending'
+    status: 'pending',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '4',
@@ -54,7 +59,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🌃',
     message: 'Nhạc Nhật này chill phết!',
     repeatCount: 1,
-    status: 'pending'
+    status: 'pending',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '5',
@@ -63,10 +70,12 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=💃',
     message: 'Đâm mạnh đi nào! 🔥',
     repeatCount: 3,
-    status: 'pending'
+    status: 'pending',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
-  
-  // Approved songs  
+
+  // Approved songs
   {
     id: '6',
     title: 'Study Music - Focus Beats',
@@ -74,7 +83,8 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=📚',
     message: 'Học bài cùng nhau!',
     repeatCount: 1,
-    status: 'approved'
+    status: 'approved',
+    youtube_url: 'https://www.youtube.com/watch?v=xuP4g7IDgDM'
   },
   {
     id: '7',
@@ -83,7 +93,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🌆',
     message: 'Nostalgic vibes ✨',
     repeatCount: 1,
-    status: 'approved'
+    status: 'approved',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '8',
@@ -92,7 +104,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🗾',
     message: 'Nhạc phim hoạt hình hay nhất!',
     repeatCount: 2,
-    status: 'approved'
+    status: 'approved',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '9',
@@ -101,7 +115,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🎸',
     message: 'Tiếng guitar du dương',
     repeatCount: 1,
-    status: 'approved'
+    status: 'approved',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '10',
@@ -110,7 +126,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🎉',
     message: 'Drop the bass! 🎧',
     repeatCount: 1,
-    status: 'approved'
+    status: 'approved',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '11',
@@ -119,7 +137,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🇻🇳',
     message: 'Support nhạc Việt nào!',
     repeatCount: 1,
-    status: 'approved'
+    status: 'approved',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '12',
@@ -128,9 +148,11 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🎹',
     message: 'Chopin và Beethoven ❤️',
     repeatCount: 1,
-    status: 'approved'
+    status: 'approved',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
-  
+
   // Played songs
   {
     id: '13',
@@ -139,7 +161,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=☕',
     message: 'Chào buổi sáng!',
     repeatCount: 1,
-    status: 'played'
+    status: 'played',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '14',
@@ -148,7 +172,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🎤',
     message: 'Back to the roots',
     repeatCount: 2,
-    status: 'played'
+    status: 'played',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '15',
@@ -157,7 +183,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🌅',
     message: 'Garota de Ipanema vibes',
     repeatCount: 1,
-    status: 'played'
+    status: 'played',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '16',
@@ -166,7 +194,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🤘',
     message: 'Những bản ballad bất hủ',
     repeatCount: 1,
-    status: 'played'
+    status: 'played',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '17',
@@ -175,7 +205,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🔊',
     message: 'Melodic drops tuyệt vời',
     repeatCount: 1,
-    status: 'played'
+    status: 'played',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '18',
@@ -184,7 +216,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🏮',
     message: 'Mandarin music is life',
     repeatCount: 1,
-    status: 'played'
+    status: 'played',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '19',
@@ -193,7 +227,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🌿',
     message: 'Thiền định với thiên nhiên',
     repeatCount: 3,
-    status: 'played'
+    status: 'played',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '20',
@@ -202,7 +238,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=👑',
     message: 'Hard trap beats only! 🔥',
     repeatCount: 2,
-    status: 'played'
+    status: 'played',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   },
   {
     id: '21',
@@ -211,7 +249,9 @@ export const mockSongs: Song[] = [
     thumbnail: '/placeholder.svg?height=80&width=80&text=🏰',
     message: 'Childhood memories ✨',
     repeatCount: 1,
-    status: 'played'
+    status: 'played',
+    youtube_url:
+      'https://www.youtube.com/watch?v=CL13X-8o4h0&list=RDCL13X-8o4h0&start_radio=1'
   }
 ];
 
@@ -248,7 +288,7 @@ export const mockJoinRequests: JoinRequest[] = [
   {
     id: 'req3',
     nickname: 'ChillVibes',
-    requestedAt: new Date(Date.now() - 1 * 60 * 1000), // 1 minute ago
+    requestedAt: new Date(Date.now() - 1 * 60 * 1000) // 1 minute ago
   },
   {
     id: 'req4',

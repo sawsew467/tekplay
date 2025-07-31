@@ -20,6 +20,7 @@ export interface Song {
   title: string;
   requester: string;
   thumbnail: string;
+  youtube_url: string;
   duration?: number;
   currentTime?: number;
   repeatCount: number;
