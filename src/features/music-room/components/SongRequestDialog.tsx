@@ -48,11 +48,12 @@ export default function SongRequestDialog({
     <Dialog>
       <DialogTrigger asChild>
         <Button
+          variant='gradient'
           size='sm'
-          className='border-0 bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-lg transition-all duration-200 hover:scale-105 hover:from-pink-600 hover:to-purple-600 hover:shadow-pink-500/50'
+          className='bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600'
         >
-          <Plus className='mr-2 h-4 w-4' />
           Đề xuất bài hát
+          <Plus className='h-4 w-4' />
         </Button>
       </DialogTrigger>
       <DialogContent className='max-w-md border-white/20 bg-slate-900/95 text-white shadow-2xl backdrop-blur-xl'>
@@ -124,9 +125,10 @@ export default function SongRequestDialog({
           </div>
 
           <Button
+            variant='gradient'
             onClick={handleSubmit}
             disabled={!newSongUrl || (!currentUserNickname && !nickname)}
-            className='w-full border-0 bg-gradient-to-r from-purple-500 to-cyan-500 text-white shadow-lg transition-all duration-200 hover:scale-105 hover:from-purple-600 hover:to-cyan-600 hover:shadow-purple-500/50 disabled:hover:scale-100 disabled:hover:shadow-lg'
+            className='w-full disabled:hover:scale-100'
           >
             <Send className='mr-2 h-4 w-4' />
             Gửi yêu cầu

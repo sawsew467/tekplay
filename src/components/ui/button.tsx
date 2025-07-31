@@ -5,7 +5,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive cursor-pointer",
   {
     variants: {
       variant: {
@@ -19,12 +19,19 @@ const buttonVariants = cva(
           'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80',
         ghost:
           'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
-        link: 'text-primary underline-offset-4 hover:underline'
+        link: 'text-primary underline-offset-4 hover:underline',
+        gradient:
+          'group relative overflow-hidden border-0 bg-gradient-to-r from-purple-500 to-cyan-500 text-white shadow-2xl transition-all duration-300 hover:from-purple-600 hover:to-cyan-600 hover:shadow-purple-500/25 hover:scale-[102%]',
+        'gradient-cta':
+          'group relative overflow-hidden border-0 bg-gradient-to-r from-purple-500 via-pink-500 to-cyan-500 text-white shadow-2xl transition-all duration-300 hover:from-purple-600 hover:via-pink-600 hover:to-cyan-600 hover:shadow-purple-500/25 hover:scale-[102%]',
+        'glass-outline':
+          'border-white/20 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20'
       },
       size: {
         default: 'h-9 px-4 py-2 has-[>svg]:px-3',
         sm: 'h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5',
         lg: 'h-10 rounded-md px-6 has-[>svg]:px-4',
+        xl: 'h-14 rounded-2xl px-10 py-7 text-lg has-[>svg]:px-8',
         icon: 'size-9'
       }
     },
@@ -40,6 +47,7 @@ function Button({
   variant,
   size,
   asChild = false,
+  children,
   ...props
 }: React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
@@ -47,12 +55,20 @@ function Button({
   }) {
   const Comp = asChild ? Slot : 'button';
 
+  const isGradientVariant =
+    variant === 'gradient' || variant === 'gradient-cta';
+
   return (
     <Comp
       data-slot='button'
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {isGradientVariant && (
+        <div className='absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100'></div>
+      )}
+      {children}
+    </Comp>
   );
 }
 

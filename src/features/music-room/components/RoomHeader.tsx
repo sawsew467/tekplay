@@ -11,21 +11,16 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import {
-  Settings,
-  Copy,
-  Users,
-  Crown,
-  Shield,
-  Music
-} from 'lucide-react';
+import { Settings, Copy, Users, Crown, Shield, Music } from 'lucide-react';
 import type { Room, RoomSettings, User } from '../utils/types';
 
 interface RoomHeaderProps {
   room: Room;
   users: User[];
   roomSettings: RoomSettings;
-  setRoomSettings: (settings: RoomSettings | ((prev: RoomSettings) => RoomSettings)) => void;
+  setRoomSettings: (
+    settings: RoomSettings | ((prev: RoomSettings) => RoomSettings)
+  ) => void;
   showUsers: boolean;
   setShowUsers: (show: boolean) => void;
 }
@@ -44,15 +39,13 @@ export default function RoomHeader({
   };
 
   return (
-    <header className='sticky top-0 z-50 border-b border-white/10 bg-slate-900/80 backdrop-blur-xl shadow-xl'>
+    <header className='sticky top-0 z-50 border-b border-white/10 bg-slate-900/80 shadow-xl backdrop-blur-xl'>
       <div className='container mx-auto px-4 py-4'>
         <div className='flex items-center justify-between'>
           <div className='flex items-center space-x-4'>
             <div className='flex items-center space-x-2'>
               <Music className='h-6 w-6 text-purple-400' />
-              <h1 className='text-xl font-bold text-white'>
-                {room.name}
-              </h1>
+              <h1 className='text-xl font-bold text-white'>{room.name}</h1>
             </div>
             <Badge
               className={`${
@@ -82,7 +75,7 @@ export default function RoomHeader({
               variant='outline'
               size='sm'
               onClick={copyRoomLink}
-              className='border-white/20 bg-white/10 text-white hover:bg-white/20 hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-purple-500/25 hover:border-purple-400/50'
+              className='border-white/20 bg-white/10 text-white shadow-lg transition-all duration-200 hover:border-purple-400/50 hover:bg-white/20 hover:shadow-purple-500/25'
             >
               <Copy className='mr-2 h-4 w-4' />
               Sao chép link
@@ -92,7 +85,7 @@ export default function RoomHeader({
               variant='outline'
               size='sm'
               onClick={() => setShowUsers(!showUsers)}
-              className='border-white/20 bg-white/10 text-white hover:bg-white/20 hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-blue-500/25 hover:border-blue-400/50'
+              className='border-white/20 bg-white/10 text-white shadow-lg transition-all duration-200 hover:border-blue-400/50 hover:bg-white/20 hover:shadow-blue-500/25'
             >
               <Users className='mr-2 h-4 w-4' />
               {users.filter((u) => u.online).length}
@@ -105,12 +98,12 @@ export default function RoomHeader({
                   <Button
                     variant='outline'
                     size='sm'
-                    className='border-white/20 bg-white/10 text-white hover:bg-white/20 hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-cyan-500/25 hover:border-cyan-400/50'
+                    className='border-white/20 bg-white/10 text-white shadow-lg transition-all duration-200 hover:border-cyan-400/50 hover:bg-white/20 hover:shadow-cyan-500/25'
                   >
                     <Settings className='h-4 w-4' />
                   </Button>
                 </DialogTrigger>
-                <DialogContent className='border-white/20 bg-slate-900/95 text-white backdrop-blur-xl shadow-2xl'>
+                <DialogContent className='border-white/20 bg-slate-900/95 text-white shadow-2xl backdrop-blur-xl'>
                   <DialogHeader>
                     <DialogTitle className='bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-xl text-transparent'>
                       Cài đặt phòng

@@ -142,23 +142,23 @@ export default function NowPlaying({
                   <Button
                     size='sm'
                     variant='outline'
-                    className='border-white/20 bg-white/10 text-white shadow-lg transition-all duration-200 hover:scale-105 hover:border-purple-400/50 hover:bg-white/20 hover:text-white hover:shadow-purple-500/25'
+                    className='border-white/20 bg-white/10 text-white shadow-lg transition-all duration-200 hover:border-purple-400/50 hover:bg-white/20 hover:text-white hover:shadow-purple-500/25'
                   >
-                    <SkipForward className='mr-2 h-4 w-4' />
+                    <SkipForward className='h-4 w-4' />
                     Skip
                   </Button>
                   <Button
                     size='sm'
                     variant='outline'
-                    className='border-white/20 bg-white/10 text-white shadow-lg transition-all duration-200 hover:scale-105 hover:border-cyan-400/50 hover:bg-white/20 hover:text-white hover:shadow-cyan-500/25'
+                    className='border-white/20 bg-white/10 text-white shadow-lg transition-all duration-200 hover:border-cyan-400/50 hover:bg-white/20 hover:text-white hover:shadow-cyan-500/25'
                   >
-                    <Repeat className='mr-2 h-4 w-4' />
+                    <Repeat className='h-4 w-4' />
                     Repeat ({currentSong.repeatCount})
                   </Button>
                   <Button
                     size='sm'
                     variant='outline'
-                    className='border-white/20 bg-white/10 text-white shadow-lg transition-all duration-200 hover:scale-105 hover:border-pink-400/50 hover:bg-white/20 hover:text-white hover:shadow-pink-500/25'
+                    className='border-white/20 bg-white/10 text-white shadow-lg transition-all duration-200 hover:border-pink-400/50 hover:bg-white/20 hover:text-white hover:shadow-pink-500/25'
                   >
                     <Shuffle className='h-4 w-4' />
                   </Button>
