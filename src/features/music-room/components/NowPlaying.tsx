@@ -67,6 +67,10 @@ export default function NowPlaying({
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [isRepeatMode, setIsRepeatMode] = useState(false);
+  const [currentRepeatCount, setCurrentRepeatCount] = useState(0);
+  const [isRepeating, setIsRepeating] = useState(false);
+  const [lastRepeatTime, setLastRepeatTime] = useState(0);
   const playerRef = useRef<any>(null);
 
   const currentSong = approvedSongs[currentIndex] || null;
@@ -89,10 +93,11 @@ export default function NowPlaying({
       requester: currentSong.requester,
       message: currentSong.message,
       currentTime: currentTime,
-      repeatCount: currentSong.repeatCount || 1,
+      repeatCount: currentRepeatCount,
+      originalRepeatCount: currentSong.repeatCount || 1,
       youtube_url: currentSong.youtube_url
     };
-  }, [currentSong, videoInfo, duration, currentTime]);
+  }, [currentSong, videoInfo, duration, currentTime, currentRepeatCount]);
 
   // Reset to first song when approved songs change
   useEffect(() => {
@@ -102,10 +107,38 @@ export default function NowPlaying({
     }
   }, [approvedSongs.length, currentIndex]);
 
+  // Initialize repeat count when song changes
+  useEffect(() => {
+    if (currentSong) {
+      setCurrentRepeatCount(currentSong.repeatCount || 1);
+      setIsRepeating(false); // Clear repeat state when song changes
+      setLastRepeatTime(0); // Reset repeat time tracking
+      console.log(
+        '🔁 Initialized repeat count:',
+        currentSong.repeatCount || 1,
+        'for song:',
+        currentSong.title
+      );
+    }
+  }, [currentSong?.id]);
+
   // Player handlers
   const handlePlay = useCallback(() => {
+    console.log('🎵 Video play event triggered');
     setIsPlaying(true);
-  }, []);
+
+    // Alternative way to clear isRepeating if handleStart doesn't fire
+    if (isRepeating) {
+      console.log('🔁 Clearing repeat state via handlePlay');
+      setTimeout(() => {
+        if (isRepeating) {
+          console.log('🔁 Force clearing repeat state - decreasing count');
+          setCurrentRepeatCount((prev) => prev - 1);
+          setIsRepeating(false);
+        }
+      }, 1000);
+    }
+  }, [isRepeating]);
 
   const handlePause = useCallback(() => {
     setIsPlaying(false);
@@ -114,13 +147,58 @@ export default function NowPlaying({
   const handleEnded = useCallback(() => {
     console.log('🎵 Song ended! Moving to next...', currentSong?.title);
 
-    // Check if need to repeat
-    if (currentSong && currentSong.repeatCount > 1) {
-      console.log('🔁 Repeating song:', currentSong.title);
-      currentSong.repeatCount--;
-      playerRef.current?.seekTo(0);
-      // Keep playing for repeat
-      setIsPlaying(true);
+    // Check if repeat mode is enabled and still have repeats left
+    if (isRepeatMode && currentRepeatCount > 1) {
+      console.log(
+        '🔁 Attempting to repeat song:',
+        currentSong?.title,
+        'Remaining repeats:',
+        currentRepeatCount - 1
+      );
+
+      // DON'T decrease count yet - only after successful repeat
+      // setCurrentRepeatCount((prev) => prev - 1);
+
+      // Reset player and auto-restart (gentle approach)
+      console.log('🔄 Repeating song - gentle restart...');
+      setIsRepeating(true);
+      setLastRepeatTime(Date.now()); // Track when repeat started
+
+      // Pause briefly, then seek and restart
+      setIsPlaying(false);
+
+      setTimeout(() => {
+        // Reset to start
+        if (playerRef.current) {
+          try {
+            playerRef.current.seekTo(0, 'seconds');
+            setCurrentTime(0);
+            console.log('✅ Seeked to start successfully');
+          } catch (error) {
+            console.error('❌ Seek failed:', error);
+            // Fallback: just restart without seeking
+          }
+        }
+
+        console.log('🎵 Restarting playback after seek');
+
+        // Restart playback
+        setTimeout(() => {
+          setIsPlaying(true);
+
+          // Force clear isRepeating after a reasonable time to prevent stuck state
+          setTimeout(() => {
+            if (isRepeating) {
+              console.log(
+                '🔁 Force clearing repeat state after timeout - decreasing count'
+              );
+              setCurrentRepeatCount((prev) => prev - 1);
+              setIsRepeating(false);
+            }
+          }, 2000); // 2 seconds should be enough for any video to start
+        }, 300);
+      }, 150);
+
       return;
     }
 
@@ -133,6 +211,18 @@ export default function NowPlaying({
       setIsPlayerReady(false);
       console.log('✅ Changed to next song:', approvedSongs[nextIndex]?.title);
 
+      // Reset repeat count for new song
+      const nextSong = approvedSongs[nextIndex];
+      if (nextSong) {
+        setCurrentRepeatCount(nextSong.repeatCount || 1);
+        console.log(
+          '🎵 Reset repeat count for auto-next song:',
+          nextSong.title,
+          'Count:',
+          nextSong.repeatCount || 1
+        );
+      }
+
       // Auto-play next song after a short delay to ensure player is ready
       setTimeout(() => {
         console.log('🎵 Auto-playing next song');
@@ -144,40 +234,63 @@ export default function NowPlaying({
       console.log('🔚 End of playlist reached');
       setIsPlaying(false);
     }
-  }, [currentSong, currentIndex, approvedSongs]);
+  }, [
+    currentSong,
+    currentIndex,
+    approvedSongs,
+    isRepeatMode,
+    currentRepeatCount
+  ]);
 
   const handleProgress = useCallback(
     (state: any) => {
       const newCurrentTime = state.playedSeconds || 0;
       setCurrentTime(newCurrentTime);
 
-      // Fallback: Force next song when very close to end (in case onEnded doesn't fire)
+      // Fallback: Force next song when very close to end (ONLY if NOT in repeat mode)
+      const timeSinceLastRepeat = Date.now() - lastRepeatTime;
       if (
         duration > 0 &&
         newCurrentTime > duration - 2 &&
         newCurrentTime < duration - 1 &&
-        isPlaying
+        isPlaying &&
+        !isRepeatMode && // CRITICAL: Don't interfere with repeat mode
+        !isRepeating && // Don't interfere if already repeating
+        timeSinceLastRepeat > 5000 // Don't trigger within 5 seconds of a repeat
       ) {
-        console.log('🕐 Song almost ended, preparing next...');
+        console.log('🕐 Song almost ended, preparing next... (fallback)');
         const nextIndex = currentIndex + 1;
         if (nextIndex < approvedSongs.length) {
-          console.log('🎵 Force advancing to next song');
+          console.log('🎵 Force advancing to next song (fallback)');
           setIsTransitioning(true);
           setCurrentIndex(nextIndex);
           setCurrentTime(0);
           setIsPlayerReady(false);
+          // Reset repeat count for new song
+          const nextSong = approvedSongs[nextIndex];
+          if (nextSong) {
+            setCurrentRepeatCount(nextSong.repeatCount || 1);
+          }
           // Auto-play next song
           setTimeout(() => {
             setIsPlaying(true);
             setIsTransitioning(false);
           }, 500);
         } else {
-          console.log('🔚 End of playlist reached');
+          console.log('🔚 End of playlist reached (fallback)');
           setIsPlaying(false);
         }
       }
     },
-    [duration, isPlaying, currentIndex, approvedSongs]
+    [
+      duration,
+      isPlaying,
+      currentIndex,
+      approvedSongs,
+      isRepeatMode,
+      isRepeating,
+      lastRepeatTime
+    ]
   );
 
   const handleDuration = useCallback((newDuration: number) => {
@@ -188,16 +301,31 @@ export default function NowPlaying({
   const handleError = useCallback(
     (error: any) => {
       console.error('🚨 Player error:', error);
+
+      // Reset repeat states on error
+      setIsRepeating(false);
+      setIsRepeatMode(false);
+
       // Try next song on error
       const nextIndex = currentIndex + 1;
       if (nextIndex < approvedSongs.length) {
+        console.log('🔄 Moving to next song due to error');
         setCurrentIndex(nextIndex);
         setIsPlayerReady(false);
+        setCurrentTime(0);
+
+        // Reset repeat count for new song
+        const nextSong = approvedSongs[nextIndex];
+        if (nextSong) {
+          setCurrentRepeatCount(nextSong.repeatCount || 1);
+          console.log('🎵 Error recovery - moving to:', nextSong.title);
+        }
       } else {
+        console.log('🔚 No more songs, stopping playback');
         setIsPlaying(false);
       }
     },
-    [currentIndex, approvedSongs.length]
+    [currentIndex, approvedSongs]
   );
 
   const handleReady = useCallback(() => {
@@ -213,6 +341,15 @@ export default function NowPlaying({
     }
   }, [currentSong?.title, isPlaying]);
 
+  const handleStart = useCallback(() => {
+    console.log('🎵 Video started playing:', currentSong?.title);
+    if (isRepeating) {
+      console.log('🔁 Repeat playback confirmed started - decreasing count');
+      setCurrentRepeatCount((prev) => prev - 1);
+      setIsRepeating(false);
+    }
+  }, [currentSong?.title, isRepeating]);
+
   // Auto-start first song when list becomes available
   useEffect(() => {
     if (
@@ -225,6 +362,16 @@ export default function NowPlaying({
       setIsPlaying(true);
     }
   }, [approvedSongs.length, currentIndex, isPlaying, isPlayerReady]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      // Clear any pending timeouts and reset states
+      setIsRepeating(false);
+      setIsPlaying(false);
+      console.log('🧹 Cleaned up NowPlaying component');
+    };
+  }, []);
 
   // Control methods
   const togglePlayPause = () => {
@@ -239,6 +386,18 @@ export default function NowPlaying({
       setCurrentIndex(nextIndex);
       setCurrentTime(0);
       setIsPlayerReady(false);
+
+      // Reset repeat count for new song
+      const nextSong = approvedSongs[nextIndex];
+      if (nextSong) {
+        setCurrentRepeatCount(nextSong.repeatCount || 1);
+        console.log(
+          '🎵 Reset repeat count for next song:',
+          nextSong.title,
+          'Count:',
+          nextSong.repeatCount || 1
+        );
+      }
 
       // Maintain playing state when manually skipping
       if (wasPlaying) {
@@ -255,6 +414,16 @@ export default function NowPlaying({
 
   const toggleFullscreen = () => {
     setIsFullscreen(!isFullscreen);
+  };
+
+  const toggleRepeatMode = () => {
+    setIsRepeatMode(!isRepeatMode);
+    console.log('🔁 Repeat mode toggled:', !isRepeatMode);
+
+    // Reset repeat count when toggling repeat mode
+    if (currentSong) {
+      setCurrentRepeatCount(currentSong.repeatCount || 1);
+    }
   };
 
   const formatTime = (seconds: number) => {
@@ -325,6 +494,15 @@ export default function NowPlaying({
               </div>
             </Badge>
           )}
+          {isRepeatMode && (
+            <Badge className='animate-pulse border-cyan-500/30 bg-cyan-500/20 text-cyan-300 shadow-lg'>
+              <div className='flex items-center'>
+                <Repeat className='mr-1 h-3 w-3' />
+                Repeat {displayData.repeatCount}/
+                {displayData.originalRepeatCount}
+              </div>
+            </Badge>
+          )}
         </div>
       </CardHeader>
       <CardContent className='space-y-4'>
@@ -346,17 +524,20 @@ export default function NowPlaying({
                 onProgress={handleProgress}
                 onDuration={handleDuration}
                 onReady={handleReady}
+                onStart={handleStart}
                 onError={handleError}
                 {...({} as any)} // Type assertion to bypass TypeScript issues
               />
             )}
 
             {/* Loading Transition Overlay */}
-            {isTransitioning && (
+            {(isTransitioning || isRepeating) && (
               <div className='absolute inset-0 z-10 flex items-center justify-center bg-black/50'>
                 <div className='text-center text-white'>
                   <div className='mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-2 border-white border-t-transparent'></div>
-                  <p className='text-sm'>Loading next song...</p>
+                  <p className='text-sm'>
+                    {isRepeating ? 'Repeating song...' : 'Loading next song...'}
+                  </p>
                 </div>
               </div>
             )}
@@ -396,6 +577,15 @@ export default function NowPlaying({
                 </p>
               </div>
             )}
+
+            {/* Repeat mode indicator */}
+            {isRepeatMode && (
+              <div className='mt-2 flex items-center rounded-lg border border-cyan-400/20 bg-cyan-500/10 p-3 text-sm text-cyan-300'>
+                <Repeat className='mr-2 h-4 w-4 animate-pulse' />
+                Repeat mode active: {displayData.repeatCount}/
+                {displayData.originalRepeatCount} plays remaining
+              </div>
+            )}
           </div>
         </div>
 
@@ -421,10 +611,24 @@ export default function NowPlaying({
                   <Button
                     size='sm'
                     variant='outline'
-                    className='border-white/20 bg-white/10 text-white shadow-lg transition-all duration-200 hover:border-cyan-400/50 hover:bg-white/20'
+                    onClick={toggleRepeatMode}
+                    disabled={isRepeating}
+                    className={`shadow-lg transition-all duration-200 ${
+                      isRepeating
+                        ? 'cursor-not-allowed border-gray-500/30 bg-gray-500/20 text-gray-400 opacity-50'
+                        : isRepeatMode
+                          ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-300 hover:border-cyan-400/70 hover:bg-cyan-500/30'
+                          : 'border-white/20 bg-white/10 text-white hover:border-cyan-400/50 hover:bg-white/20'
+                    }`}
                   >
-                    <Repeat className='h-4 w-4' />
-                    Repeat ({displayData.repeatCount})
+                    <Repeat
+                      className={`mr-1 h-4 w-4 ${isRepeatMode && !isRepeating ? 'animate-pulse' : ''}`}
+                    />
+                    {isRepeating
+                      ? 'Repeating...'
+                      : isRepeatMode
+                        ? `Repeat (${displayData.repeatCount}/${displayData.originalRepeatCount})`
+                        : `Repeat (${displayData.originalRepeatCount})`}
                   </Button>
                 </>
               )}
@@ -448,26 +652,6 @@ export default function NowPlaying({
           </div>
         </div>
       </CardContent>
-
-      {/* Debug Panel - Development Only */}
-      {/* {process.env.NODE_ENV === 'development' && (
-        <>
-          <div className='fixed bottom-4 left-4 z-50 max-w-xs rounded-lg bg-black/90 p-3 text-sm text-white'>
-            <div className='mb-2 font-bold'>🎵 Auto-Play Debug</div>
-            <div>Song: {currentSong?.title?.substring(0, 25)}...</div>
-            <div>
-              Index: {currentIndex} / {approvedSongs.length}
-            </div>
-            <div>Playing: {isPlaying.toString()}</div>
-            <div>Ready: {isPlayerReady.toString()}</div>
-            <div>Transitioning: {isTransitioning.toString()}</div>
-            <div>Queue: {queueLength} remaining</div>
-            <div>
-              Time: {Math.round(currentTime)}s / {Math.round(duration)}s
-            </div>
-          </div>
-        </>
-      )} */}
     </Card>
   );
 }
