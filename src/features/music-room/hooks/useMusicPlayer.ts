@@ -17,10 +17,12 @@ export function useMusicPlayer() {
 
   const loadApprovedPlaylist = useCallback(async (approvedSongs: Song[]) => {
     const currentQueue = musicPlayer.getPlaybackState().queue;
-    
+
     // Only load if the playlist has actually changed
-    if (currentQueue.length !== approvedSongs.length || 
-        !currentQueue.every((song, index) => song.id === approvedSongs[index]?.id)) {
+    if (
+      currentQueue.length !== approvedSongs.length ||
+      !currentQueue.every((song, index) => song.id === approvedSongs[index]?.id)
+    ) {
       console.log('🚀 ~ useMusicPlayer ~ Loading new playlist:', approvedSongs);
       await musicPlayer.loadApprovedPlaylist(approvedSongs);
     }

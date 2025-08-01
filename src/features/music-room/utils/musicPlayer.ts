@@ -131,13 +131,15 @@ export class MusicPlayerService {
 
       // Method 1b: Try external backend service if available
       if (!audioData && process.env.NEXT_PUBLIC_YOUTUBE_DL_API) {
-        audioData = await YouTubeExtractor.extractAudioStreamExternal(youtubeUrl);
+        audioData =
+          await YouTubeExtractor.extractAudioStreamExternal(youtubeUrl);
       }
 
       // Method 2: Try Invidious API if backend fails
       if (!audioData) {
         console.log('🔄 Trying Invidious API...');
-        audioData = await YouTubeExtractor.extractAudioStreamInvidious(youtubeUrl);
+        audioData =
+          await YouTubeExtractor.extractAudioStreamInvidious(youtubeUrl);
       }
 
       // Method 3: Use demo audio as fallback
@@ -153,7 +155,7 @@ export class MusicPlayerService {
           audioUrl: 'https://www.soundjay.com/misc/sounds/beep-07a.mp3',
           title: 'Demo Audio Track',
           duration: 3,
-          thumbnail: '/placeholder.svg',
+          thumbnail: '/placeholder.svg'
         };
       }
 
@@ -165,8 +167,10 @@ export class MusicPlayerService {
 
           // Update song info with extracted data
           if (this.playbackState.currentSong) {
-            this.playbackState.currentSong.title = audioData.title || this.playbackState.currentSong.title;
-            this.playbackState.currentSong.thumbnail = audioData.thumbnail || this.playbackState.currentSong.thumbnail;
+            this.playbackState.currentSong.title =
+              audioData.title || this.playbackState.currentSong.title;
+            this.playbackState.currentSong.thumbnail =
+              audioData.thumbnail || this.playbackState.currentSong.thumbnail;
             this.playbackState.duration = audioData.duration;
           }
 
@@ -205,10 +209,9 @@ export class MusicPlayerService {
       } else {
         throw new Error('Could not extract audio from YouTube URL');
       }
-
     } catch (error) {
       console.error('❌ Error loading audio:', error);
-      
+
       // Fallback: simulate with placeholder values
       if (this.playbackState.currentSong) {
         this.playbackState.duration = 180; // 3 minutes default
@@ -287,7 +290,7 @@ export class MusicPlayerService {
     const newQueue = [...this.playbackState.queue];
     const [movedItem] = newQueue.splice(fromIndex, 1);
     newQueue.splice(toIndex, 0, movedItem);
-    
+
     this.playbackState.queue = newQueue;
     this.notifyListeners();
   }

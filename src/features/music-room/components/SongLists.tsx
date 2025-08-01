@@ -82,9 +82,7 @@ function SortableSongItem({
           <GripVertical className='h-4 w-4 text-white/40 transition-colors duration-200 hover:text-white/70' />
         </div>
       )}
-      <div className='flex h-8 w-8 items-center justify-center rounded-full bg-green-500/20 text-sm font-medium text-green-300 transition-colors duration-200 group-hover:bg-green-500/30'>
-        {index + 1}
-      </div>
+
       <div className='relative overflow-hidden rounded-lg'>
         <Image
           src={song.thumbnail || '/placeholder.svg'}
@@ -110,15 +108,6 @@ function SortableSongItem({
         <Badge variant='outline' className='border-white/20 text-white/60'>
           {song.repeatCount}x
         </Badge>
-        {onPlayNow && (
-          <Button
-            size='sm'
-            onClick={() => onPlayNow(song)}
-            className='border-purple-500/30 bg-purple-500/20 text-purple-300 shadow-lg transition-all duration-200 hover:scale-110 hover:bg-purple-500/30 hover:shadow-purple-500/25'
-          >
-            <Play className='h-4 w-4' />
-          </Button>
-        )}
       </div>
     </div>
   );
@@ -140,21 +129,21 @@ export default function SongLists({
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 8,
-      },
+        distance: 8
+      }
     }),
     useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
+      coordinateGetter: sortableKeyboardCoordinates
     })
   );
 
-    const handleDragEnd = (event: DragEndEvent) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
     if (active.id !== over?.id && onReorderQueue) {
       const oldIndex = approvedSongs.findIndex((song) => song.id === active.id);
       const newIndex = approvedSongs.findIndex((song) => song.id === over?.id);
-      
+
       console.log('🚀 Drag end - reordering from', oldIndex, 'to', newIndex);
       onReorderQueue(oldIndex, newIndex);
     }
@@ -271,7 +260,7 @@ export default function SongLists({
                 items={approvedSongs.map((song) => song.id)}
                 strategy={verticalListSortingStrategy}
               >
-                <div className="space-y-3">
+                <div className='space-y-3'>
                   {approvedSongs.map((song, index) => (
                     <SortableSongItem
                       key={song.id}

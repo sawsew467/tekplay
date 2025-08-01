@@ -703,8 +703,6 @@ export default function NowPlaying({
                 </p>
               </div>
             )}
-
-            
           </div>
         </div>
 

@@ -3,7 +3,6 @@
 import { RoomPage } from '@/features/music-room/components';
 import {
   mockRoom,
-  mockCurrentSong,
   mockSongs,
   mockUsers,
   mockJoinRequests
@@ -13,7 +12,6 @@ export default function RoomCodePage() {
   return (
     <RoomPage
       room={mockRoom}
-      currentSong={mockCurrentSong}
       songs={mockSongs}
       users={mockUsers}
       joinRequests={mockJoinRequests}
