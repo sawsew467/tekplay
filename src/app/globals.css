@@ -184,3 +184,19 @@
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(to bottom, #7c3aed, #0891b2);
 }
+
+/* Hide Clerk Sign Up link in modal */
+.cl-footerAction,
+.cl-footerActionText,
+.cl-footerActionLink,
+.cl-footer {
+  display: none !important;
+}
+
+/* Hide specific sign up text with more specific selectors */
+[data-localization-key*="signIn.alternativeMethods"],
+[data-localization-key*="signUp"],
+.cl-signIn-footer,
+.cl-modal-footer {
+  display: none !important;
+}

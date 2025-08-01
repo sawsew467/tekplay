@@ -7,6 +7,7 @@ import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import NextTopLoader from 'nextjs-toploader';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
+import { ClerkProvider } from '@clerk/nextjs';
 import './globals.css';
 import './theme.css';
 
@@ -57,20 +58,38 @@ export default async function RootLayout({
         )}
       >
         <NextTopLoader showSpinner={false} />
-        <NuqsAdapter>
-          <ThemeProvider
-            attribute='class'
-            defaultTheme='system'
-            enableSystem
-            disableTransitionOnChange
-            enableColorScheme
-          >
-            <Providers activeThemeValue={activeThemeValue as string}>
-              <Toaster />
-              {children}
-            </Providers>
-          </ThemeProvider>
-        </NuqsAdapter>
+        <ClerkProvider
+          appearance={{
+            elements: {
+              formButtonPrimary: 'bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-600 hover:to-cyan-600',
+              card: 'bg-slate-900/95 border border-white/20 backdrop-blur-xl',
+              headerTitle: 'text-white',
+              headerSubtitle: 'text-white/70',
+              socialButtonsBlockButton: 'border border-white/20 bg-white/10 text-white hover:bg-white/20',
+              formFieldLabel: 'text-white/90',
+              formFieldInput: 'bg-white/10 border-white/20 text-white',
+              footerActionText: 'text-white/70',
+              footerActionLink: 'text-purple-400 hover:text-purple-300',
+              dividerLine: 'bg-white/20',
+              dividerText: 'text-white/60'
+            }
+          }}
+        >
+          <NuqsAdapter>
+            <ThemeProvider
+              attribute='class'
+              defaultTheme='system'
+              enableSystem
+              disableTransitionOnChange
+              enableColorScheme
+            >
+              <Providers activeThemeValue={activeThemeValue as string}>
+                <Toaster />
+                {children}
+              </Providers>
+            </ThemeProvider>
+          </NuqsAdapter>
+        </ClerkProvider>
       </body>
     </html>
   );

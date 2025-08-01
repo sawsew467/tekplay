@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -29,11 +31,42 @@ import {
   Youtube,
   MessageCircle,
   Radio,
-  Plus
+  Plus,
+  LogIn
 } from 'lucide-react';
 import Link from 'next/link';
+import { SignedOut, SignedIn, UserButton, SignInButton } from '@clerk/nextjs';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function LandingPage() {
+  const router = useRouter();
+  const [joinRoomCode, setJoinRoomCode] = useState('');
+  const [isJoining, setIsJoining] = useState(false);
+
+  const handleJoinRoom = async () => {
+    if (!joinRoomCode.trim()) return;
+
+    setIsJoining(true);
+    try {
+      const formattedCode = joinRoomCode.toUpperCase().replace(/\s/g, '');
+
+      // Validate room exists
+      const response = await fetch(`/api/rooms/${formattedCode}`);
+      const data = await response.json();
+
+      if (response.ok && data.room) {
+        router.push(`/${formattedCode}`);
+      } else {
+        alert('Không tìm thấy phòng nhạc với mã này. Vui lòng kiểm tra lại!');
+      }
+    } catch (error) {
+      console.error('Error joining room:', error);
+      alert('Có lỗi xảy ra khi tham gia phòng. Vui lòng thử lại!');
+    } finally {
+      setIsJoining(false);
+    }
+  };
   return (
     <div className='flex min-h-screen flex-col bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900'>
       {/* Animated Background */}
@@ -61,7 +94,7 @@ export default function LandingPage() {
             Beta
           </Badge>
         </Link>
-        <nav className='ml-auto flex gap-6 sm:gap-8'>
+        <nav className='ml-auto flex items-center gap-6 sm:gap-8'>
           <Link
             href='#features'
             className='text-sm font-medium text-white/80 underline-offset-4 transition-colors duration-200 hover:text-white hover:underline'
@@ -80,6 +113,17 @@ export default function LandingPage() {
           >
             Liên hệ
           </Link>
+          <SignedOut>
+            <SignInButton mode="modal" forceRedirectUrl="/app">
+              <Button variant='gradient' size='sm'>
+                <LogIn className='mr-2 h-4 w-4' />
+                Đăng nhập
+              </Button>
+            </SignInButton>
+          </SignedOut>
+          <SignedIn>
+            <UserButton />
+          </SignedIn>
         </nav>
       </header>
 
@@ -139,21 +183,79 @@ export default function LandingPage() {
                       <div className='flex gap-2'>
                         <Input
                           id='room-code'
-                          placeholder='Nhập mã phòng (VD: TEKPLAY123)'
+                          placeholder='Nhập mã phòng (VD: ABCD-1234)'
+                          value={joinRoomCode}
+                          onChange={(e) =>
+                            setJoinRoomCode(e.target.value.toUpperCase())
+                          }
                           className='flex-1 border-white/20 bg-white/10 tracking-wider text-white placeholder:text-white/50 focus:border-purple-400'
+                          onKeyDown={(e) =>
+                            e.key === 'Enter' && handleJoinRoom()
+                          }
                         />
-                        <Button variant='gradient' className='w-fit'>
-                          Tham gia
+                        <Button
+                          variant='gradient'
+                          className='w-fit'
+                          onClick={handleJoinRoom}
+                          disabled={isJoining || !joinRoomCode.trim()}
+                        >
+                          {isJoining ? 'Đang tham gia...' : 'Tham gia'}
                         </Button>
                       </div>
                     </div>
                   </DialogContent>
                 </Dialog>
 
-                <Button variant='glass-outline' size='xl' className='group'>
-                  Tạo phòng nhạc mới
-                  <Plus className='ml-2 h-5 w-5 transition-colors duration-200 group-hover:text-yellow-400' />
-                </Button>
+                <SignedOut>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant='glass-outline'
+                        size='xl'
+                        className='group'
+                      >
+                        Tạo phòng nhạc mới
+                        <Plus className='ml-2 h-5 w-5 transition-colors duration-200 group-hover:text-yellow-400' />
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className='border-white/20 bg-slate-900/95 text-white backdrop-blur-xl sm:max-w-[450px]'>
+                      <DialogHeader>
+                        <DialogTitle className='bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-2xl text-transparent'>
+                          Đăng nhập để tạo phòng
+                        </DialogTitle>
+                        <DialogDescription className='text-white/70'>
+                          Bạn cần đăng nhập để tạo và quản lý phòng nhạc của
+                          riêng mình
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className='flex flex-col gap-4 py-6'>
+                        <SignInButton mode="modal" forceRedirectUrl="/app">
+                          <Button className='w-full bg-gradient-to-r from-purple-500 to-cyan-500 text-white hover:from-purple-600 hover:to-cyan-600' size='lg'>
+                            <LogIn className='mr-2 h-5 w-5' />
+                            Đăng nhập với Google
+                          </Button>
+                        </SignInButton>
+                        <p className='text-center text-sm text-white/60'>
+                          Sau khi đăng nhập, bạn có thể tạo phòng nhạc và quản
+                          lý các yêu cầu từ người tham gia
+                        </p>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </SignedOut>
+                <SignedIn>
+                  <Button
+                    variant='glass-outline'
+                    size='xl'
+                    className='group'
+                    asChild
+                  >
+                    <Link href='/app'>
+                      Tạo phòng nhạc mới
+                      <Plus className='ml-2 h-5 w-5 transition-colors duration-200 group-hover:text-yellow-400' />
+                    </Link>
+                  </Button>
+                </SignedIn>
               </div>
 
               {/* Stats */}
@@ -392,18 +494,43 @@ export default function LandingPage() {
                           </div>
                         </div>
                       </Button>
-                      <Button
-                        className='h-16 w-full justify-start border-cyan-500/30 bg-gradient-to-r from-cyan-500/20 to-transparent hover:from-cyan-500/30'
-                        variant='glass-outline'
-                      >
-                        <Headphones className='mr-4 h-6 w-6' />
-                        <div className='text-left'>
-                          <div className='font-semibold'>Tạo phòng nhạc</div>
-                          <div className='text-sm text-white/60'>
-                            Muốn tạo và quản lý phòng nhạc riêng
-                          </div>
-                        </div>
-                      </Button>
+                      <SignedOut>
+                        <SignInButton mode="modal" forceRedirectUrl="/app">
+                          <Button
+                            className='h-16 w-full justify-start border-cyan-500/30 bg-gradient-to-r from-cyan-500/20 to-transparent hover:from-cyan-500/30'
+                            variant='glass-outline'
+                          >
+                            <Headphones className='mr-4 h-6 w-6' />
+                            <div className='text-left'>
+                              <div className='font-semibold'>
+                                Tạo phòng nhạc
+                              </div>
+                              <div className='text-sm text-white/60'>
+                                Đăng nhập để tạo và quản lý phòng
+                              </div>
+                            </div>
+                          </Button>
+                        </SignInButton>
+                      </SignedOut>
+                      <SignedIn>
+                        <Button
+                          className='h-16 w-full justify-start border-cyan-500/30 bg-gradient-to-r from-cyan-500/20 to-transparent hover:from-cyan-500/30'
+                          variant='glass-outline'
+                          asChild
+                        >
+                          <Link href='/app'>
+                            <Headphones className='mr-4 h-6 w-6' />
+                            <div className='text-left'>
+                              <div className='font-semibold'>
+                                Tạo phòng nhạc
+                              </div>
+                              <div className='text-sm text-white/60'>
+                                Muốn tạo và quản lý phòng nhạc riêng
+                              </div>
+                            </div>
+                          </Link>
+                        </Button>
+                      </SignedIn>
                     </div>
                   </DialogContent>
                 </Dialog>
