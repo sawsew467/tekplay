@@ -26,11 +26,9 @@ import {
 } from 'lucide-react';
 import { UserButton, useUser } from '@clerk/nextjs';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 export default function AppPage() {
   const { user } = useUser();
-  const router = useRouter();
   const [joinRoomCode, setJoinRoomCode] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
@@ -38,24 +36,11 @@ export default function AppPage() {
   const handleCreateRoom = async () => {
     setIsCreating(true);
     try {
-      const response = await fetch('/api/rooms', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        router.push(`/${data.room.code}`);
-      } else {
-        console.error('Error creating room:', data.error);
-        alert('Có lỗi xảy ra khi tạo phòng. Vui lòng thử lại!');
-      }
+      // Demo only - no actual API call
+      console.log('Demo: Creating room');
+      alert('Demo: Tính năng tạo phòng sẽ có sớm!');
     } catch (error) {
-      console.error('Error creating room:', error);
-      alert('Có lỗi xảy ra khi tạo phòng. Vui lòng thử lại!');
+      console.error('Demo error:', error);
     } finally {
       setIsCreating(false);
     }
@@ -63,23 +48,14 @@ export default function AppPage() {
 
   const handleJoinRoom = async () => {
     if (!joinRoomCode.trim()) return;
-    
+
     setIsJoining(true);
     try {
-      const formattedCode = joinRoomCode.toUpperCase().replace(/\s/g, '');
-      
-      // Validate room exists
-      const response = await fetch(`/api/rooms/${formattedCode}`);
-      const data = await response.json();
-
-      if (response.ok && data.room) {
-        router.push(`/${formattedCode}`);
-      } else {
-        alert('Không tìm thấy phòng nhạc với mã này. Vui lòng kiểm tra lại!');
-      }
+      // Demo only - no actual API call
+      console.log('Demo: Joining room', joinRoomCode);
+      alert('Demo: Tính năng tham gia phòng sẽ có sớm!');
     } catch (error) {
-      console.error('Error joining room:', error);
-      alert('Có lỗi xảy ra khi tham gia phòng. Vui lòng thử lại!');
+      console.error('Demo error:', error);
     } finally {
       setIsJoining(false);
     }
@@ -112,12 +88,12 @@ export default function AppPage() {
             Beta
           </Badge>
         </Link>
-        
+
         <div className='ml-auto flex items-center gap-4'>
           <span className='text-sm text-white/80'>
             Xin chào, {user?.firstName || user?.username || 'User'}!
           </span>
-          <UserButton afterSignOutUrl='/' />
+          <UserButton />
         </div>
       </header>
 
@@ -146,7 +122,8 @@ export default function AppPage() {
                 </h1>
 
                 <p className='mx-auto max-w-[800px] text-xl leading-relaxed text-white/70'>
-                  Bắt đầu tạo phòng nhạc mới với mã ngẫu nhiên hoặc tham gia phòng nhạc hiện có
+                  Bắt đầu tạo phòng nhạc mới với mã ngẫu nhiên hoặc tham gia
+                  phòng nhạc hiện có
                 </p>
               </div>
 
@@ -164,14 +141,15 @@ export default function AppPage() {
                       Tạo phòng nhạc mới
                     </CardTitle>
                     <CardDescription className='text-lg leading-relaxed text-white/70'>
-                      Tạo phòng nhạc với mã ngẫu nhiên và bắt đầu nhận yêu cầu từ bạn bè
+                      Tạo phòng nhạc với mã ngẫu nhiên và bắt đầu nhận yêu cầu
+                      từ bạn bè
                     </CardDescription>
                   </CardHeader>
                   <CardContent className='relative'>
-                    <Button 
+                    <Button
                       onClick={handleCreateRoom}
                       disabled={isCreating}
-                      className='w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white shadow-lg'
+                      className='w-full bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg hover:from-purple-600 hover:to-purple-700'
                       size='lg'
                     >
                       {isCreating ? (
@@ -214,15 +192,17 @@ export default function AppPage() {
                         id='join-room-code'
                         placeholder='Nhập mã phòng (VD: ABCD-1234)'
                         value={joinRoomCode}
-                        onChange={(e) => setJoinRoomCode(e.target.value.toUpperCase())}
+                        onChange={(e) =>
+                          setJoinRoomCode(e.target.value.toUpperCase())
+                        }
                         className='mt-2 border-white/20 bg-white/10 tracking-wider text-white placeholder:text-white/50 focus:border-cyan-400'
                         onKeyDown={(e) => e.key === 'Enter' && handleJoinRoom()}
                       />
                     </div>
-                    <Button 
+                    <Button
                       onClick={handleJoinRoom}
                       disabled={isJoining || !joinRoomCode.trim()}
-                      className='w-full bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700 text-white shadow-lg'
+                      className='w-full bg-gradient-to-r from-cyan-500 to-cyan-600 text-white shadow-lg hover:from-cyan-600 hover:to-cyan-700'
                       size='lg'
                     >
                       {isJoining ? (
@@ -241,25 +221,25 @@ export default function AppPage() {
                 </Card>
               </div>
 
-              {/* Quick Stats */}
+              {/* Demo Stats */}
               <div className='mt-16 flex flex-wrap justify-center gap-8 border-t border-white/10 pt-8'>
                 <div className='text-center'>
-                  <div className='flex items-center justify-center mb-2'>
-                    <Music className='h-6 w-6 text-purple-400 mr-2' />
+                  <div className='mb-2 flex items-center justify-center'>
+                    <Music className='mr-2 h-6 w-6 text-purple-400' />
                     <div className='text-2xl font-bold text-white'>0</div>
                   </div>
                   <div className='text-sm text-white/60'>Phòng đã tạo</div>
                 </div>
                 <div className='text-center'>
-                  <div className='flex items-center justify-center mb-2'>
-                    <UserCheck className='h-6 w-6 text-cyan-400 mr-2' />
+                  <div className='mb-2 flex items-center justify-center'>
+                    <UserCheck className='mr-2 h-6 w-6 text-cyan-400' />
                     <div className='text-2xl font-bold text-white'>0</div>
                   </div>
                   <div className='text-sm text-white/60'>Phòng đã tham gia</div>
                 </div>
                 <div className='text-center'>
-                  <div className='flex items-center justify-center mb-2'>
-                    <Headphones className='h-6 w-6 text-pink-400 mr-2' />
+                  <div className='mb-2 flex items-center justify-center'>
+                    <Headphones className='mr-2 h-6 w-6 text-pink-400' />
                     <div className='text-2xl font-bold text-white'>0</div>
                   </div>
                   <div className='text-sm text-white/60'>Bài hát đã gửi</div>

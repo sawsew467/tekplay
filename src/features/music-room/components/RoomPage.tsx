@@ -6,7 +6,7 @@ import NowPlaying from './NowPlaying';
 import SongLists from './SongLists';
 import UsersSidebar from './UsersSidebar';
 import FeedbackDialog from './FeedbackDialog';
-import { useMusicPlayer } from '../hooks/useMusicPlayer';
+// import { useMusicPlayer } from '../hooks/useMusicPlayer'; // Removed for demo
 import type {
   Room,
   Song,
@@ -28,6 +28,7 @@ export default function RoomPage({
   users,
   joinRequests = []
 }: RoomPageProps) {
+  console.log('🚀 ~ RoomPage ~ room:', room);
   // Inject animation delay styles
   if (typeof document !== 'undefined') {
     const style = document.createElement('style');
@@ -61,8 +62,7 @@ export default function RoomPage({
     setLocalSongs(songs);
   }, [songs]);
 
-  // Music player hook
-  const { reorderQueue } = useMusicPlayer();
+  // Music player hook removed for demo
 
   // Filter songs by status - useMemo to prevent unnecessary re-calculations
   const pendingSongs = useMemo(
@@ -78,103 +78,46 @@ export default function RoomPage({
     [localSongs]
   );
 
+  // Simplified handlers - no actual functionality, just UI demo
   const handleSongSubmit = () => {
     if (!newSongUrl) return;
-    // Handle song submission logic
+    console.log('Song submit demo');
     setNewSongUrl('');
     setNewSongMessage('');
     setNewSongRepeat(1);
   };
 
   const addToQueue = (song: Song) => {
-    // Songs are automatically in queue when approved
-    console.log('Song is in approved queue:', song.title);
+    console.log('Add to queue demo:', song.title);
   };
 
   const approveSong = (songId: string) => {
-    // Find the song in pending list
-    const songToApprove = pendingSongs.find((song) => song.id === songId);
-    if (songToApprove) {
-      // Update song status to approved (in real app, this would be an API call)
-      songToApprove.status = 'approved';
-
-      console.log('Song approved:', songToApprove.title);
-      // The ReactMusicPlayer will automatically pick up approved songs
-    }
+    console.log('Approve song demo:', songId);
   };
 
   const rejectSong = (songId: string) => {
-    // In real app, this would be an API call to update song status
-    console.log('Song rejected:', songId);
+    console.log('Reject song demo:', songId);
   };
 
   const handleAcceptJoinRequest = (requestId: string) => {
-    const request = currentJoinRequests.find((r) => r.id === requestId);
-    if (request) {
-      // Add user to the room
-      // TODO: Call API to accept join request
-      setCurrentJoinRequests((prev) => prev.filter((r) => r.id !== requestId));
-      console.log('Accepted join request:', request);
-    }
+    console.log('Accept join request demo:', requestId);
   };
 
   const handleRejectJoinRequest = (requestId: string) => {
-    const request = currentJoinRequests.find((r) => r.id === requestId);
-    if (request) {
-      // TODO: Call API to reject join request
-      setCurrentJoinRequests((prev) => prev.filter((r) => r.id !== requestId));
-      console.log('Rejected join request:', request);
-    }
+    console.log('Reject join request demo:', requestId);
   };
 
   const handleAcceptAllJoinRequests = () => {
-    // TODO: Call API to accept all join requests
-    setCurrentJoinRequests([]);
-    console.log('Accepted all join requests');
+    console.log('Accept all join requests demo');
   };
 
   const handleRejectAllJoinRequests = () => {
-    // TODO: Call API to reject all join requests
-    setCurrentJoinRequests([]);
-    console.log('Rejected all join requests');
+    console.log('Reject all join requests demo');
   };
 
-  const handleReorderQueue = useCallback(
-    (fromIndex: number, toIndex: number) => {
-      console.log('🚀 handleReorderQueue called:', fromIndex, '->', toIndex);
-
-      // Get current approved songs
-      const currentApprovedSongs = localSongs.filter(
-        (song) => song.status === 'approved'
-      );
-      console.log(
-        'Current approved songs:',
-        currentApprovedSongs.map((s) => s.title)
-      );
-
-      // Reorder the approved songs array
-      const reorderedApprovedSongs = [...currentApprovedSongs];
-      const [movedSong] = reorderedApprovedSongs.splice(fromIndex, 1);
-      reorderedApprovedSongs.splice(toIndex, 0, movedSong);
-
-      console.log(
-        'Reordered approved songs:',
-        reorderedApprovedSongs.map((s) => s.title)
-      );
-
-      // Update the order to match the reordered approved songs
-      const finalSongs = [
-        ...localSongs.filter((song) => song.status !== 'approved'),
-        ...reorderedApprovedSongs
-      ];
-
-      setLocalSongs(finalSongs);
-
-      // Also update the music player queue
-      reorderQueue(fromIndex, toIndex);
-    },
-    [localSongs, reorderQueue]
-  );
+  const handleReorderQueue = useCallback((fromIndex: number, toIndex: number) => {
+    console.log('Reorder queue demo:', fromIndex, '->', toIndex);
+  }, []);
 
   return (
     <div className='flex h-screen flex-col overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900'>

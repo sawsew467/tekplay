@@ -37,10 +37,8 @@ import {
 import Link from 'next/link';
 import { SignedOut, SignedIn, UserButton, SignInButton } from '@clerk/nextjs';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 export default function LandingPage() {
-  const router = useRouter();
   const [joinRoomCode, setJoinRoomCode] = useState('');
   const [isJoining, setIsJoining] = useState(false);
 
@@ -49,20 +47,11 @@ export default function LandingPage() {
 
     setIsJoining(true);
     try {
-      const formattedCode = joinRoomCode.toUpperCase().replace(/\s/g, '');
-
-      // Validate room exists
-      const response = await fetch(`/api/rooms/${formattedCode}`);
-      const data = await response.json();
-
-      if (response.ok && data.room) {
-        router.push(`/${formattedCode}`);
-      } else {
-        alert('Không tìm thấy phòng nhạc với mã này. Vui lòng kiểm tra lại!');
-      }
+      // Demo only - no actual API call
+      console.log('Demo: Joining room', joinRoomCode);
+      alert('Demo: Tính năng tham gia phòng sẽ có sớm!');
     } catch (error) {
-      console.error('Error joining room:', error);
-      alert('Có lỗi xảy ra khi tham gia phòng. Vui lòng thử lại!');
+      console.error('Demo error:', error);
     } finally {
       setIsJoining(false);
     }
@@ -480,20 +469,57 @@ export default function LandingPage() {
                       </DialogDescription>
                     </DialogHeader>
                     <div className='grid gap-4 py-6'>
-                      <Button
-                        className='h-16 w-full justify-start border-purple-500/30 bg-gradient-to-r from-purple-500/20 to-transparent hover:from-purple-500/30'
-                        variant='glass-outline'
-                      >
-                        <Users className='mr-4 h-6 w-6' />
-                        <div className='text-left'>
-                          <div className='font-semibold'>
-                            Tham gia phòng nhạc
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button
+                            className='h-16 w-full justify-start border-purple-500/30 bg-gradient-to-r from-purple-500/20 to-transparent hover:from-purple-500/30'
+                            variant='glass-outline'
+                          >
+                            <Users className='mr-4 h-6 w-6' />
+                            <div className='text-left'>
+                              <div className='font-semibold'>
+                                Tham gia phòng nhạc
+                              </div>
+                              <div className='text-sm text-white/60'>
+                                Muốn gửi nhạc yêu thích và lời nhắn
+                              </div>
+                            </div>
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className='border-white/20 bg-slate-900/95 text-white backdrop-blur-xl sm:max-w-[450px]'>
+                          <DialogHeader>
+                            <DialogTitle className='bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-2xl text-transparent'>
+                              Tham gia phòng nhạc
+                            </DialogTitle>
+                            <DialogDescription className='text-white/70'>
+                              Nhập mã phòng để bắt đầu gửi nhạc yêu thích
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className='mt-4 gap-6'>
+                            <Label htmlFor='room-code-cta' className='mb-3 text-white/90'>
+                              Mã phòng
+                            </Label>
+                            <div className='flex gap-2'>
+                              <Input
+                                id='room-code-cta'
+                                placeholder='Nhập mã phòng (VD: ABCD-1234)'
+                                value={joinRoomCode}
+                                onChange={(e) => setJoinRoomCode(e.target.value.toUpperCase())}
+                                className='flex-1 border-white/20 bg-white/10 tracking-wider text-white placeholder:text-white/50 focus:border-purple-400'
+                                onKeyDown={(e) => e.key === 'Enter' && handleJoinRoom()}
+                              />
+                              <Button
+                                variant='gradient'
+                                className='w-fit'
+                                onClick={handleJoinRoom}
+                                disabled={isJoining || !joinRoomCode.trim()}
+                              >
+                                {isJoining ? 'Đang tham gia...' : 'Tham gia'}
+                              </Button>
+                            </div>
                           </div>
-                          <div className='text-sm text-white/60'>
-                            Muốn gửi nhạc yêu thích và lời nhắn
-                          </div>
-                        </div>
-                      </Button>
+                        </DialogContent>
+                      </Dialog>
                       <SignedOut>
                         <SignInButton mode="modal" forceRedirectUrl="/app">
                           <Button
@@ -534,10 +560,6 @@ export default function LandingPage() {
                     </div>
                   </DialogContent>
                 </Dialog>
-
-                {/* <Button variant='glass-outline' className='px-12 py-8 text-xl'>
-                  Tìm hiểu thêm
-                </Button> */}
               </div>
             </div>
           </div>
