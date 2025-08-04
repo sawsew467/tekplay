@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function POST(request: NextRequest) {
   try {
     const { url } = await request.json();
-    
+
     if (!url) {
       return NextResponse.json(
         { error: 'YouTube URL is required' },
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
 
       if (oembedResponse.ok) {
         const oembedData = await oembedResponse.json();
-        
+
         // For demo purposes, return a placeholder audio URL
         // In a real implementation, you'd extract the actual audio stream
         return NextResponse.json({
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
           title: oembedData.title,
           duration: 180, // Default duration since oEmbed doesn't provide it
           thumbnail: oembedData.thumbnail_url,
-          uploader: oembedData.author_name,
+          uploader: oembedData.author_name
         });
       }
     } catch (error) {
@@ -54,14 +54,13 @@ export async function POST(request: NextRequest) {
       title: `YouTube Video ${videoId}`,
       duration: 180,
       thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
-      uploader: 'YouTube',
+      uploader: 'YouTube'
     });
-
   } catch (error) {
     console.error('Error extracting audio info:', error);
     return NextResponse.json(
-      { 
-        error: 'Failed to extract audio info', 
+      {
+        error: 'Failed to extract audio info',
         details: error instanceof Error ? error.message : 'Unknown error'
       },
       { status: 500 }

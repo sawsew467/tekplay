@@ -103,7 +103,7 @@ export default function LandingPage() {
             Liên hệ
           </Link>
           <SignedOut>
-            <SignInButton mode="modal" forceRedirectUrl="/app">
+            <SignInButton mode='modal' forceRedirectUrl='/app'>
               <Button variant='gradient' size='sm'>
                 <LogIn className='mr-2 h-4 w-4' />
                 Đăng nhập
@@ -218,8 +218,11 @@ export default function LandingPage() {
                         </DialogDescription>
                       </DialogHeader>
                       <div className='flex flex-col gap-4 py-6'>
-                        <SignInButton mode="modal" forceRedirectUrl="/app">
-                          <Button className='w-full bg-gradient-to-r from-purple-500 to-cyan-500 text-white hover:from-purple-600 hover:to-cyan-600' size='lg'>
+                        <SignInButton mode='modal' forceRedirectUrl='/app'>
+                          <Button
+                            className='w-full bg-gradient-to-r from-purple-500 to-cyan-500 text-white hover:from-purple-600 hover:to-cyan-600'
+                            size='lg'
+                          >
                             <LogIn className='mr-2 h-5 w-5' />
                             Đăng nhập với Google
                           </Button>
@@ -496,7 +499,10 @@ export default function LandingPage() {
                             </DialogDescription>
                           </DialogHeader>
                           <div className='mt-4 gap-6'>
-                            <Label htmlFor='room-code-cta' className='mb-3 text-white/90'>
+                            <Label
+                              htmlFor='room-code-cta'
+                              className='mb-3 text-white/90'
+                            >
                               Mã phòng
                             </Label>
                             <div className='flex gap-2'>
@@ -504,9 +510,13 @@ export default function LandingPage() {
                                 id='room-code-cta'
                                 placeholder='Nhập mã phòng (VD: ABCD-1234)'
                                 value={joinRoomCode}
-                                onChange={(e) => setJoinRoomCode(e.target.value.toUpperCase())}
+                                onChange={(e) =>
+                                  setJoinRoomCode(e.target.value.toUpperCase())
+                                }
                                 className='flex-1 border-white/20 bg-white/10 tracking-wider text-white placeholder:text-white/50 focus:border-purple-400'
-                                onKeyDown={(e) => e.key === 'Enter' && handleJoinRoom()}
+                                onKeyDown={(e) =>
+                                  e.key === 'Enter' && handleJoinRoom()
+                                }
                               />
                               <Button
                                 variant='gradient'
@@ -521,7 +531,7 @@ export default function LandingPage() {
                         </DialogContent>
                       </Dialog>
                       <SignedOut>
-                        <SignInButton mode="modal" forceRedirectUrl="/app">
+                        <SignInButton mode='modal' forceRedirectUrl='/app'>
                           <Button
                             className='h-16 w-full justify-start border-cyan-500/30 bg-gradient-to-r from-cyan-500/20 to-transparent hover:from-cyan-500/30'
                             variant='glass-outline'

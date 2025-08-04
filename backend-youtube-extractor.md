@@ -3,6 +3,7 @@
 ## Cách 1: Express.js + youtube-dl-exec
 
 ### 1. Cài đặt dependencies:
+
 ```bash
 npm init -y
 npm install express cors youtube-dl-exec dotenv
@@ -10,6 +11,7 @@ npm install -D nodemon @types/express
 ```
 
 ### 2. Tạo file `server.js`:
+
 ```javascript
 const express = require('express');
 const cors = require('cors');
@@ -26,7 +28,7 @@ app.use(express.json());
 app.post('/extract-audio', async (req, res) => {
   try {
     const { url } = req.body;
-    
+
     if (!url) {
       return res.status(400).json({ error: 'YouTube URL is required' });
     }
@@ -44,9 +46,10 @@ app.post('/extract-audio', async (req, res) => {
     });
 
     // Find best audio format
-    const audioFormat = output.formats?.find(format => 
-      format.acodec !== 'none' && format.vcodec === 'none'
-    ) || output.formats?.[0];
+    const audioFormat =
+      output.formats?.find(
+        (format) => format.acodec !== 'none' && format.vcodec === 'none'
+      ) || output.formats?.[0];
 
     if (!audioFormat) {
       throw new Error('No audio format found');
@@ -57,14 +60,13 @@ app.post('/extract-audio', async (req, res) => {
       title: output.title,
       duration: output.duration,
       thumbnail: output.thumbnail,
-      uploader: output.uploader,
+      uploader: output.uploader
     });
-
   } catch (error) {
     console.error('Error extracting audio:', error);
-    res.status(500).json({ 
-      error: 'Failed to extract audio', 
-      details: error.message 
+    res.status(500).json({
+      error: 'Failed to extract audio',
+      details: error.message
     });
   }
 });
@@ -75,6 +77,7 @@ app.listen(PORT, () => {
 ```
 
 ### 3. Chạy service:
+
 ```bash
 # Terminal 1: Start backend
 node server.js
@@ -86,6 +89,7 @@ npm run dev
 ## Cách 2: Next.js API Route
 
 ### Tạo file `src/app/api/extract-audio/route.ts`:
+
 ```typescript
 import { NextRequest, NextResponse } from 'next/server';
 import youtubedl from 'youtube-dl-exec';
@@ -93,7 +97,7 @@ import youtubedl from 'youtube-dl-exec';
 export async function POST(request: NextRequest) {
   try {
     const { url } = await request.json();
-    
+
     if (!url) {
       return NextResponse.json(
         { error: 'YouTube URL is required' },
@@ -109,9 +113,10 @@ export async function POST(request: NextRequest) {
       format: 'bestaudio/best'
     });
 
-    const audioFormat = output.formats?.find(format => 
-      format.acodec !== 'none' && format.vcodec === 'none'
-    ) || output.formats?.[0];
+    const audioFormat =
+      output.formats?.find(
+        (format) => format.acodec !== 'none' && format.vcodec === 'none'
+      ) || output.formats?.[0];
 
     if (!audioFormat) {
       throw new Error('No audio format found');
@@ -121,9 +126,8 @@ export async function POST(request: NextRequest) {
       audioUrl: audioFormat.url,
       title: output.title,
       duration: output.duration,
-      thumbnail: output.thumbnail,
+      thumbnail: output.thumbnail
     });
-
   } catch (error) {
     console.error('Error extracting audio:', error);
     return NextResponse.json(
@@ -137,6 +141,7 @@ export async function POST(request: NextRequest) {
 ## Cách 3: Sử dụng Docker với yt-dlp
 
 ### Dockerfile:
+
 ```dockerfile
 FROM node:18-alpine
 
@@ -157,6 +162,7 @@ CMD ["node", "server.js"]
 ## Environment Variables
 
 ### Thêm vào `.env.local`:
+
 ```
 NEXT_PUBLIC_YOUTUBE_DL_API=http://localhost:3001
 ```
@@ -172,6 +178,6 @@ NEXT_PUBLIC_YOUTUBE_DL_API=http://localhost:3001
 ## Alternatives:
 
 1. **Spotify Web Playback SDK**: Cho Spotify
-2. **SoundCloud API**: Cho SoundCloud  
+2. **SoundCloud API**: Cho SoundCloud
 3. **YouTube Music API**: Chính thức nhưng phức tạp
 4. **Audio hosting**: Upload audio files lên CDN riêng

@@ -16,20 +16,17 @@ export default function RoomCodePage() {
   // Mock room data - no API calls
   const mockRoom = {
     id: 'mock-room',
-    code: roomCode,
     name: `Phòng nhạc ${roomCode}`,
-    description: 'Mock room for testing UI components',
-    streamer: {
-      id: 'mock-user',
-      username: 'mockuser',
-      displayName: 'Mock User',
-      avatarUrl: '',
-      bio: ''
+    host: 'Mock User',
+    currentUser: {
+      role: 'host' as const,
+      nickname: 'Mock User',
     },
-    isLive: true,
-    currentSong: null,
-    viewerCount: 5,
-    createdAt: new Date().toISOString()
+    settings: {
+      requireApproval: false,
+      allowAnonymous: true,
+      allowChat: true,
+    }
   };
 
   return (

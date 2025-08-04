@@ -22,42 +22,74 @@ import {
   Headphones,
   Radio,
   Sparkles,
-  Home
+  Home,
+  Loader2
 } from 'lucide-react';
 import { UserButton, useUser } from '@clerk/nextjs';
 import Link from 'next/link';
+import {
+  useCreateRoomMutation,
+  useJoinRoomMutation
+} from '@/features/music-room/hooks/useRoomsMutation';
+import { useRoomsQuery } from '@/features/music-room/hooks/useRoomsQuery';
+import { toast } from 'sonner';
 
 export default function AppPage() {
   const { user } = useUser();
   const [joinRoomCode, setJoinRoomCode] = useState('');
-  const [isCreating, setIsCreating] = useState(false);
-  const [isJoining, setIsJoining] = useState(false);
+
+  // React Query hooks
+  const createRoomMutation = useCreateRoomMutation();
+  const joinRoomMutation = useJoinRoomMutation();
+  const { data: userRooms } = useRoomsQuery({ ownerId: user?.id });
 
   const handleCreateRoom = async () => {
-    setIsCreating(true);
     try {
-      // Demo only - no actual API call
-      console.log('Demo: Creating room');
-      alert('Demo: Tính năng tạo phòng sẽ có sớm!');
+      const result = await createRoomMutation.mutateAsync({
+        title: `${user?.firstName || user?.username || 'User'}'s Room`,
+        description: 'Phòng nhạc được tạo từ trang chủ',
+        isPublic: true,
+        requireApproval: false
+      });
+
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+
+      if (result.data) {
+        toast.success('Tạo phòng thành công!');
+        // Redirect to the new room
+        window.location.href = `/${result.data.code}`;
+      }
     } catch (error) {
-      console.error('Demo error:', error);
-    } finally {
-      setIsCreating(false);
+      toast.error('Không thể tạo phòng');
     }
   };
 
   const handleJoinRoom = async () => {
-    if (!joinRoomCode.trim()) return;
+    if (!joinRoomCode.trim()) {
+      toast.error('Vui lòng nhập mã phòng');
+      return;
+    }
 
-    setIsJoining(true);
     try {
-      // Demo only - no actual API call
-      console.log('Demo: Joining room', joinRoomCode);
-      alert('Demo: Tính năng tham gia phòng sẽ có sớm!');
+      const result = await joinRoomMutation.mutateAsync(
+        joinRoomCode.trim().toUpperCase()
+      );
+
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+
+      if (result.data) {
+        toast.success('Tham gia phòng thành công!');
+        // Redirect to the room
+        window.location.href = `/${result.data.code}`;
+      }
     } catch (error) {
-      console.error('Demo error:', error);
-    } finally {
-      setIsJoining(false);
+      toast.error('Không thể tham gia phòng');
     }
   };
 
@@ -90,6 +122,13 @@ export default function AppPage() {
         </Link>
 
         <div className='ml-auto flex items-center gap-4'>
+          <Link
+            href='/dashboard/rooms'
+            className='flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm text-white/80 backdrop-blur-sm transition-colors hover:bg-white/20 hover:text-white'
+          >
+            <Music className='h-4 w-4' />
+            Quản lý phòng
+          </Link>
           <span className='text-sm text-white/80'>
             Xin chào, {user?.firstName || user?.username || 'User'}!
           </span>
@@ -148,11 +187,11 @@ export default function AppPage() {
                   <CardContent className='relative'>
                     <Button
                       onClick={handleCreateRoom}
-                      disabled={isCreating}
+                      disabled={createRoomMutation.isPending}
                       className='w-full bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-lg hover:from-purple-600 hover:to-purple-700'
                       size='lg'
                     >
-                      {isCreating ? (
+                      {createRoomMutation.isPending ? (
                         <>
                           <Radio className='mr-2 h-5 w-5 animate-spin' />
                           Đang tạo...
@@ -201,11 +240,13 @@ export default function AppPage() {
                     </div>
                     <Button
                       onClick={handleJoinRoom}
-                      disabled={isJoining || !joinRoomCode.trim()}
+                      disabled={
+                        joinRoomMutation.isPending || !joinRoomCode.trim()
+                      }
                       className='w-full bg-gradient-to-r from-cyan-500 to-cyan-600 text-white shadow-lg hover:from-cyan-600 hover:to-cyan-700'
                       size='lg'
                     >
-                      {isJoining ? (
+                      {joinRoomMutation.isPending ? (
                         <>
                           <Radio className='mr-2 h-5 w-5 animate-spin' />
                           Đang tham gia...
@@ -221,12 +262,61 @@ export default function AppPage() {
                 </Card>
               </div>
 
-              {/* Demo Stats */}
+              {/* Quick Access to Recent Rooms */}
+              {userRooms && userRooms.length > 0 && (
+                <div className='mt-12 w-full max-w-2xl'>
+                  <h3 className='mb-4 text-center text-lg font-semibold text-white'>
+                    Phòng nhạc của bạn
+                  </h3>
+                  <div className='grid gap-3'>
+                    {userRooms.slice(0, 3).map((room) => (
+                      <Card
+                        key={room.id}
+                        className='border-white/20 bg-white/5 backdrop-blur-xl transition-all hover:bg-white/10'
+                      >
+                        <CardContent className='p-4'>
+                          <div className='flex items-center justify-between'>
+                            <div className='flex-1'>
+                              <h4 className='font-medium text-white'>
+                                {room.title || 'Untitled Room'}
+                              </h4>
+                              <p className='text-sm text-white/60'>
+                                Mã: {room.code} •{' '}
+                                {room._count?.songRequests || 0} bài hát
+                              </p>
+                            </div>
+                            <Link
+                              href={`/${room.code}`}
+                              className='rounded-lg bg-gradient-to-r from-purple-500 to-cyan-500 px-3 py-1 text-sm text-white transition-opacity hover:opacity-90'
+                            >
+                              Vào phòng
+                            </Link>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                  {userRooms.length > 3 && (
+                    <div className='mt-4 text-center'>
+                      <Link
+                        href='/dashboard/rooms'
+                        className='text-sm text-white/70 hover:text-white'
+                      >
+                        Xem tất cả ({userRooms.length}) →
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Stats */}
               <div className='mt-16 flex flex-wrap justify-center gap-8 border-t border-white/10 pt-8'>
                 <div className='text-center'>
                   <div className='mb-2 flex items-center justify-center'>
                     <Music className='mr-2 h-6 w-6 text-purple-400' />
-                    <div className='text-2xl font-bold text-white'>0</div>
+                    <div className='text-2xl font-bold text-white'>
+                      {userRooms?.length || 0}
+                    </div>
                   </div>
                   <div className='text-sm text-white/60'>Phòng đã tạo</div>
                 </div>
@@ -240,9 +330,17 @@ export default function AppPage() {
                 <div className='text-center'>
                   <div className='mb-2 flex items-center justify-center'>
                     <Headphones className='mr-2 h-6 w-6 text-pink-400' />
-                    <div className='text-2xl font-bold text-white'>0</div>
+                    <div className='text-2xl font-bold text-white'>
+                      {userRooms?.reduce(
+                        (total, room) =>
+                          total + (room._count?.songRequests || 0),
+                        0
+                      ) || 0}
+                    </div>
                   </div>
-                  <div className='text-sm text-white/60'>Bài hát đã gửi</div>
+                  <div className='text-sm text-white/60'>
+                    Bài hát trong phòng
+                  </div>
                 </div>
               </div>
             </div>

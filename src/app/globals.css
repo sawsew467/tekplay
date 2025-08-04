@@ -157,7 +157,6 @@
   animation: reveal 0.4s ease-in-out forwards;
 }
 
-
 @layer utilities {
   .animation-delay-2000 {
     animation-delay: 2s;
@@ -194,8 +193,8 @@
 }
 
 /* Hide specific sign up text with more specific selectors */
-[data-localization-key*="signIn.alternativeMethods"],
-[data-localization-key*="signUp"],
+[data-localization-key*='signIn.alternativeMethods'],
+[data-localization-key*='signUp'],
 .cl-signIn-footer,
 .cl-modal-footer {
   display: none !important;

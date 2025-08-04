@@ -8,6 +8,6 @@ interface AuthSyncProviderProps {
 
 export function AuthSyncProvider({ children }: AuthSyncProviderProps) {
   useAuth(); // This will automatically sync user when authenticated
-  
+
   return <>{children}</>;
 }

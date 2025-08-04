@@ -28,7 +28,7 @@ export function useReactMusicPlayer() {
     duration: 0,
     queue: [],
     currentIndex: 0,
-    queueLength: 0,
+    queueLength: 0
   });
 
   const playerMethodsRef = useRef<ReactPlayerMethods | null>(null);
@@ -39,9 +39,12 @@ export function useReactMusicPlayer() {
   }, []);
 
   // Update player state (called from ReactMusicPlayer component)
-  const updatePlayerState = useCallback((newState: Partial<ReactPlayerState>) => {
-    setPlayerState(prev => ({ ...prev, ...newState }));
-  }, []);
+  const updatePlayerState = useCallback(
+    (newState: Partial<ReactPlayerState>) => {
+      setPlayerState((prev) => ({ ...prev, ...newState }));
+    },
+    []
+  );
 
   // External control methods
   const play = useCallback(() => {
@@ -78,7 +81,7 @@ export function useReactMusicPlayer() {
 
   return {
     playerState,
-    
+
     // Control methods
     play,
     pause,
@@ -87,9 +90,9 @@ export function useReactMusicPlayer() {
     seekTo,
     loadPlaylist,
     addToQueue,
-    
+
     // Methods for ReactMusicPlayer component
     registerPlayerMethods,
-    updatePlayerState,
+    updatePlayerState
   };
 }

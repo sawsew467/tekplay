@@ -57,6 +57,14 @@ export const navItems: NavItem[] = [
     shortcut: ['k', 'k'],
     isActive: false,
     items: [] // No child items
+  },
+  {
+    title: 'Music Rooms',
+    url: '/dashboard/rooms',
+    icon: 'music',
+    shortcut: ['r', 'r'],
+    isActive: false,
+    items: [] // No child items
   }
 ];
 

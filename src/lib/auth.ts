@@ -5,14 +5,14 @@ const prisma = new PrismaClient();
 
 export async function getCurrentUser() {
   try {
-    const { userId } = auth();
-    
+    const { userId } = await auth();
+
     if (!userId) {
       return null;
     }
 
     const user = await prisma.user.findUnique({
-      where: { id: userId },
+      where: { id: userId }
     });
 
     return user;

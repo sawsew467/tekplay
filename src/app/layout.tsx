@@ -62,11 +62,13 @@ export default async function RootLayout({
         <ClerkProvider
           appearance={{
             elements: {
-              formButtonPrimary: 'bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-600 hover:to-cyan-600',
+              formButtonPrimary:
+                'bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-600 hover:to-cyan-600',
               card: 'bg-slate-900/95 border border-white/20 backdrop-blur-xl',
               headerTitle: 'text-white',
               headerSubtitle: 'text-white/70',
-              socialButtonsBlockButton: 'border border-white/20 bg-white/10 text-white hover:bg-white/20',
+              socialButtonsBlockButton:
+                'border border-white/20 bg-white/10 text-white hover:bg-white/20',
               formFieldLabel: 'text-white/90',
               formFieldInput: 'bg-white/10 border-white/20 text-white',
               footerActionText: 'text-white/70',

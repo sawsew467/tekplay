@@ -9,8 +9,10 @@ export interface YouTubeAudioData {
 }
 
 export class YouTubeExtractor {
-  private static readonly YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3';
-  private static readonly YOUTUBE_DL_API = process.env.NEXT_PUBLIC_YOUTUBE_DL_API || 'http://localhost:3001';
+  private static readonly YOUTUBE_API_BASE =
+    'https://www.googleapis.com/youtube/v3';
+  private static readonly YOUTUBE_DL_API =
+    process.env.NEXT_PUBLIC_YOUTUBE_DL_API || 'http://localhost:3001';
 
   // Extract video ID from YouTube URL
   static extractVideoId(url: string): string | null {
@@ -27,7 +29,9 @@ export class YouTubeExtractor {
   }
 
   // Method 1: Using Next.js API route (Built-in)
-  static async extractAudioStream(youtubeUrl: string): Promise<YouTubeAudioData | null> {
+  static async extractAudioStream(
+    youtubeUrl: string
+  ): Promise<YouTubeAudioData | null> {
     try {
       const videoId = this.extractVideoId(youtubeUrl);
       if (!videoId) throw new Error('Invalid YouTube URL');
@@ -36,16 +40,18 @@ export class YouTubeExtractor {
       const response = await fetch('/api/extract-audio', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ 
-          url: youtubeUrl,
-        }),
+        body: JSON.stringify({
+          url: youtubeUrl
+        })
       });
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.error}`);
+        throw new Error(
+          `HTTP error! status: ${response.status}, message: ${errorData.error}`
+        );
       }
 
       const data = await response.json();
@@ -53,7 +59,7 @@ export class YouTubeExtractor {
         audioUrl: data.audioUrl,
         title: data.title,
         duration: data.duration,
-        thumbnail: data.thumbnail,
+        thumbnail: data.thumbnail
       };
     } catch (error) {
       console.error('Error extracting audio from YouTube:', error);
@@ -62,7 +68,9 @@ export class YouTubeExtractor {
   }
 
   // Method 1b: Using external backend service (if available)
-  static async extractAudioStreamExternal(youtubeUrl: string): Promise<YouTubeAudioData | null> {
+  static async extractAudioStreamExternal(
+    youtubeUrl: string
+  ): Promise<YouTubeAudioData | null> {
     try {
       const videoId = this.extractVideoId(youtubeUrl);
       if (!videoId) throw new Error('Invalid YouTube URL');
@@ -71,12 +79,12 @@ export class YouTubeExtractor {
       const response = await fetch(`${this.YOUTUBE_DL_API}/extract-audio`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           url: youtubeUrl,
           format: 'mp3' // or 'webm', 'm4a'
-        }),
+        })
       });
 
       if (!response.ok) {
@@ -88,7 +96,7 @@ export class YouTubeExtractor {
         audioUrl: data.audioUrl,
         title: data.title,
         duration: data.duration,
-        thumbnail: data.thumbnail,
+        thumbnail: data.thumbnail
       };
     } catch (error) {
       console.error('Error extracting audio from external service:', error);
@@ -97,14 +105,16 @@ export class YouTubeExtractor {
   }
 
   // Method 2: Using ytdl-core (Client-side - có thể bị YouTube chặn)
-  static async extractAudioStreamClient(youtubeUrl: string): Promise<YouTubeAudioData | null> {
+  static async extractAudioStreamClient(
+    youtubeUrl: string
+  ): Promise<YouTubeAudioData | null> {
     try {
       // This would require ytdl-core package
       // npm install ytdl-core
-      
+
       // Note: This approach might be blocked by YouTube's CORS policy
       // and is not recommended for production use
-      
+
       const videoId = this.extractVideoId(youtubeUrl);
       if (!videoId) throw new Error('Invalid YouTube URL');
 
@@ -112,7 +122,7 @@ export class YouTubeExtractor {
       // const ytdl = await import('ytdl-core');
       // const info = await ytdl.getInfo(youtubeUrl);
       // const audioFormats = ytdl.filterFormats(info.formats, 'audioonly');
-      
+
       // Return the first available audio format
       // return {
       //   audioUrl: audioFormats[0]?.url || '',
@@ -121,7 +131,9 @@ export class YouTubeExtractor {
       //   thumbnail: info.videoDetails.thumbnails[0]?.url || '',
       // };
 
-      console.warn('Client-side extraction not implemented - use backend service instead');
+      console.warn(
+        'Client-side extraction not implemented - use backend service instead'
+      );
       return null;
     } catch (error) {
       console.error('Error extracting audio from YouTube (client):', error);
@@ -130,7 +142,9 @@ export class YouTubeExtractor {
   }
 
   // Method 3: Using Invidious API (Free alternative to YouTube API)
-  static async extractAudioStreamInvidious(youtubeUrl: string): Promise<YouTubeAudioData | null> {
+  static async extractAudioStreamInvidious(
+    youtubeUrl: string
+  ): Promise<YouTubeAudioData | null> {
     try {
       const videoId = this.extractVideoId(youtubeUrl);
       if (!videoId) throw new Error('Invalid YouTube URL');
@@ -139,7 +153,7 @@ export class YouTubeExtractor {
       const invidiousInstances = [
         'https://invidious.io',
         'https://yewtu.be',
-        'https://invidious.snopyta.org',
+        'https://invidious.snopyta.org'
       ];
 
       for (const instance of invidiousInstances) {
@@ -148,10 +162,10 @@ export class YouTubeExtractor {
           if (!response.ok) continue;
 
           const data = await response.json();
-          
+
           // Find audio-only format
-          const audioFormat = data.adaptiveFormats?.find((format: any) => 
-            format.type?.includes('audio') && format.url
+          const audioFormat = data.adaptiveFormats?.find(
+            (format: any) => format.type?.includes('audio') && format.url
           );
 
           if (audioFormat) {
@@ -159,7 +173,7 @@ export class YouTubeExtractor {
               audioUrl: audioFormat.url,
               title: data.title,
               duration: data.lengthSeconds,
-              thumbnail: data.videoThumbnails?.[0]?.url || '',
+              thumbnail: data.videoThumbnails?.[0]?.url || ''
             };
           }
         } catch (err) {
@@ -176,7 +190,9 @@ export class YouTubeExtractor {
   }
 
   // Method 4: Demo with placeholder audio (for testing)
-  static async extractAudioStreamDemo(youtubeUrl: string): Promise<YouTubeAudioData | null> {
+  static async extractAudioStreamDemo(
+    youtubeUrl: string
+  ): Promise<YouTubeAudioData | null> {
     try {
       const videoId = this.extractVideoId(youtubeUrl);
       if (!videoId) throw new Error('Invalid YouTube URL');
@@ -186,7 +202,7 @@ export class YouTubeExtractor {
         audioUrl: '/demo-audio.mp3', // Place a demo MP3 file in public folder
         title: 'Demo Audio Track',
         duration: 180,
-        thumbnail: '/placeholder.svg',
+        thumbnail: '/placeholder.svg'
       };
     } catch (error) {
       console.error('Error in demo extraction:', error);

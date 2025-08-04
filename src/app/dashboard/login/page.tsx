@@ -5,19 +5,22 @@ import Link from 'next/link';
 
 export default function DashboardLoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-white mb-2">Admin Dashboard</h1>
-          <p className="text-white/70">Administrative Access Only</p>
+    <div className='flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900'>
+      <div className='w-full max-w-md'>
+        <div className='mb-8 text-center'>
+          <h1 className='mb-2 text-3xl font-bold text-white'>
+            Admin Dashboard
+          </h1>
+          <p className='text-white/70'>Administrative Access Only</p>
         </div>
-        
-        <SignIn 
-          afterSignInUrl="/dashboard/overview"
-          afterSignUpUrl="/dashboard/overview"
+
+        <SignIn
+          afterSignInUrl='/dashboard/overview'
+          afterSignUpUrl='/dashboard/overview'
           appearance={{
             elements: {
-              formButtonPrimary: 'bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-600 hover:to-cyan-600',
+              formButtonPrimary:
+                'bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-600 hover:to-cyan-600',
               card: 'bg-slate-900/95 border border-white/20 backdrop-blur-xl',
               headerTitle: 'text-white',
               headerSubtitle: 'text-white/70',
@@ -35,14 +38,17 @@ export default function DashboardLoginPage() {
             }
           }}
         />
-        
-        <div className="mt-6 text-center">
-          <Link href="/" className="text-purple-400 hover:text-purple-300 text-sm">
+
+        <div className='mt-6 text-center'>
+          <Link
+            href='/'
+            className='text-sm text-purple-400 hover:text-purple-300'
+          >
             ← Back to Home
           </Link>
         </div>
-        
-        <div className="mt-4 text-center text-xs text-white/40">
+
+        <div className='mt-4 text-center text-xs text-white/40'>
           Email/Password authentication only
         </div>
       </div>

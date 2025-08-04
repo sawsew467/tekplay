@@ -15,8 +15,8 @@ export function useAuth() {
         const response = await fetch('/api/auth/sync-user', {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
-          },
+            'Content-Type': 'application/json'
+          }
         });
 
         if (response.ok) {
@@ -34,6 +34,6 @@ export function useAuth() {
     isLoaded,
     isSignedIn,
     clerkUser,
-    isUserSynced,
+    isUserSynced
   };
 }

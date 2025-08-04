@@ -10,15 +10,18 @@
 ### 1. **Sửa re-render vô hạn**
 
 #### Nguyên nhân:
+
 - `approvedSongs` được filter lại mỗi lần render → tạo reference mới
 - `togglePlayPause` phụ thuộc vào `playbackState.isPlaying` → tạo function mới
 - `loadApprovedPlaylist` được gọi lại liên tục
 
 #### Giải pháp:
+
 ```typescript
 // ✅ Sử dụng useMemo để cache kết quả filter
-const approvedSongs = useMemo(() => 
-  songs.filter((song) => song.status === 'approved'), [songs]
+const approvedSongs = useMemo(
+  () => songs.filter((song) => song.status === 'approved'),
+  [songs]
 );
 
 // ✅ Không phụ thuộc vào playbackState trong callback
@@ -44,10 +47,12 @@ useEffect(() => {
 ### 2. **Sửa lỗi Audio Source**
 
 #### Nguyên nhân:
+
 - `loadAudioSource()` là async nhưng được gọi không await
 - Audio element không có source hợp lệ khi `play()` được gọi
 
 #### Giải pháp:
+
 ```typescript
 // ✅ Làm tất cả audio functions async
 public async playNextSong() {
@@ -88,9 +93,11 @@ return new Promise<void>((resolve, reject) => {
 // ✅ Chỉ load playlist khi thay đổi thực sự
 const loadApprovedPlaylist = useCallback(async (approvedSongs: Song[]) => {
   const currentQueue = musicPlayer.getPlaybackState().queue;
-  
-  if (currentQueue.length !== approvedSongs.length || 
-      !currentQueue.every((song, index) => song.id === approvedSongs[index]?.id)) {
+
+  if (
+    currentQueue.length !== approvedSongs.length ||
+    !currentQueue.every((song, index) => song.id === approvedSongs[index]?.id)
+  ) {
     await musicPlayer.loadApprovedPlaylist(approvedSongs);
   }
 }, []);

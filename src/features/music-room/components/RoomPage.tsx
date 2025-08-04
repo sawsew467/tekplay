@@ -115,9 +115,12 @@ export default function RoomPage({
     console.log('Reject all join requests demo');
   };
 
-  const handleReorderQueue = useCallback((fromIndex: number, toIndex: number) => {
-    console.log('Reorder queue demo:', fromIndex, '->', toIndex);
-  }, []);
+  const handleReorderQueue = useCallback(
+    (fromIndex: number, toIndex: number) => {
+      console.log('Reorder queue demo:', fromIndex, '->', toIndex);
+    },
+    []
+  );
 
   return (
     <div className='flex h-screen flex-col overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900'>

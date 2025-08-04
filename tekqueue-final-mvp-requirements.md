@@ -17,11 +17,11 @@
 
 ## 🔐 2. Routing Model (Google Meet–like)
 
-| Route | Description |
-|-------|-------------|
-| `/` | Landing page with login (Clerk) |
-| `/app` | Authenticated dashboard: enter room code or create new room |
-| `/[code]` | Room interface (both streamer & viewer use same route) |
+| Route     | Description                                                 |
+| --------- | ----------------------------------------------------------- |
+| `/`       | Landing page with login (Clerk)                             |
+| `/app`    | Authenticated dashboard: enter room code or create new room |
+| `/[code]` | Room interface (both streamer & viewer use same route)      |
 
 - `code` is a unique room code (like Google Meet)
 - Viewer and Streamer UI are determined based on `room.ownerId === currentUser.id`
@@ -31,6 +31,7 @@
 ## 👥 3. Roles
 
 ### Streamer (Room Owner)
+
 - Can create multiple rooms
 - Inside `/[code]`:
   - Approve / reject / skip / pin song requests
@@ -41,6 +42,7 @@
 - May have a `/app` dashboard to list all created rooms
 
 ### Viewer
+
 - Can join a room via `/[code]`
 - Must be logged in (Clerk)
 - Can:
@@ -53,11 +55,13 @@
 ## 🧩 4. Features
 
 ### Submit Song (Viewer)
+
 - Input YouTube URL + optional message
 - API: `POST /api/rooms/[code]/submit`
 - System checks if viewer is blocked
 
 ### Playlist Management (Streamer)
+
 - Drag to reorder songs
 - Mark as:
   - Approved (queued)
@@ -67,6 +71,7 @@
 - API auto-updates playlist state
 
 ### Player
+
 - YouTube IFrame Player integration
 - Tracks `isCurrent` song
 - Auto-plays next on video end
@@ -74,10 +79,12 @@
 - Prompts “Click to start” if autoplay blocked
 
 ### Blocked Viewer
+
 - Streamer can block viewers (1 per room)
 - Prevents submission to that specific room
 
 ### Feedback System
+
 - Global feedback form (can float or in `/feedback`)
 - Logged-in users can submit:
   - Bug
@@ -91,6 +98,7 @@
 ## 🧠 5. Prisma Models Summary
 
 Tables:
+
 - `User` (Clerk ID, profile, role)
 - `LiveRoom` (room with `code`, `ownerId`)
 - `SongRequest` (per room, linked to viewer)
