@@ -8,6 +8,7 @@ import { cookies } from 'next/headers';
 import NextTopLoader from 'nextjs-toploader';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { ClerkProvider } from '@clerk/nextjs';
+import { AuthSyncProvider } from '@/components/AuthSyncProvider';
 import './globals.css';
 import './theme.css';
 
@@ -75,20 +76,22 @@ export default async function RootLayout({
             }
           }}
         >
-          <NuqsAdapter>
-            <ThemeProvider
-              attribute='class'
-              defaultTheme='system'
-              enableSystem
-              disableTransitionOnChange
-              enableColorScheme
-            >
-              <Providers activeThemeValue={activeThemeValue as string}>
-                <Toaster />
-                {children}
-              </Providers>
-            </ThemeProvider>
-          </NuqsAdapter>
+          <AuthSyncProvider>
+            <NuqsAdapter>
+              <ThemeProvider
+                attribute='class'
+                defaultTheme='system'
+                enableSystem
+                disableTransitionOnChange
+                enableColorScheme
+              >
+                <Providers activeThemeValue={activeThemeValue as string}>
+                  <Toaster />
+                  {children}
+                </Providers>
+              </ThemeProvider>
+            </NuqsAdapter>
+          </AuthSyncProvider>
         </ClerkProvider>
       </body>
     </html>
