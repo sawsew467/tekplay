@@ -46,6 +46,7 @@ export default function UsersSidebar({
   onAcceptAllJoinRequests,
   onRejectAllJoinRequests
 }: UsersSidebarProps) {
+  console.log('🚀 ~ UsersSidebar ~ users:', users);
   const canModerate =
     currentUserRole === 'host' || currentUserRole === 'moderator';
   const onlineUsers = users.filter((u) => u.online);

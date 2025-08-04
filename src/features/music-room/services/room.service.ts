@@ -144,4 +144,49 @@ export class RoomService {
       };
     }
   }
+
+  // Join a room as participant
+  static async joinRoomAsParticipant(roomId: string, data: { guestName?: string; role?: string }): Promise<ApiResponse<any>> {
+    try {
+      const response = await apiClient.post(`${this.baseEndpoint}/${roomId}/participants`, data);
+      return { data: response.data, error: null };
+    } catch (error: any) {
+      console.error('Join room as participant error:', error);
+      return {
+        data: null,
+        error: error.response?.data?.message || 'Failed to join room'
+      };
+    }
+  }
+
+  // Leave a room as participant
+  static async leaveRoomAsParticipant(roomId: string, guestName?: string): Promise<ApiResponse<any>> {
+    try {
+      const url = guestName 
+        ? `${this.baseEndpoint}/${roomId}/participants?guestName=${encodeURIComponent(guestName)}`
+        : `${this.baseEndpoint}/${roomId}/participants`;
+      const response = await apiClient.delete(url);
+      return { data: response.data, error: null };
+    } catch (error: any) {
+      console.error('Leave room as participant error:', error);
+      return {
+        data: null,
+        error: error.response?.data?.message || 'Failed to leave room'
+      };
+    }
+  }
+
+  // Get room participants
+  static async getRoomParticipants(roomId: string): Promise<ApiResponse<any[]>> {
+    try {
+      const response = await apiClient.get(`${this.baseEndpoint}/${roomId}/participants`);
+      return { data: response.data, error: null };
+    } catch (error: any) {
+      console.error('Get participants error:', error);
+      return {
+        data: null,
+        error: error.response?.data?.message || 'Failed to fetch participants'
+      };
+    }
+  }
 }

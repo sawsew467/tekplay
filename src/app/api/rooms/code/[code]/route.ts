@@ -11,10 +11,7 @@ export async function GET(
     const { userId } = await auth();
     const { code } = await params;
 
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
+    // First, check if the room exists and if it allows anonymous users
     const room = await prisma.liveRoom.findUnique({
       where: { code: code.toUpperCase() },
       include: {
@@ -55,6 +52,31 @@ export async function GET(
             }
           },
           orderBy: { position: 'asc' }
+        },
+        participants: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                username: true,
+                displayName: true,
+                avatarUrl: true
+              }
+            }
+          },
+          where: {
+            isOnline: true
+          },
+          orderBy: { joinedAt: 'asc' }
+        },
+        _count: {
+          select: {
+            participants: {
+              where: {
+                isOnline: true
+              }
+            }
+          }
         }
       }
     });
@@ -63,6 +85,16 @@ export async function GET(
       return NextResponse.json({ error: 'Room not found' }, { status: 404 });
     }
 
+    // Check if authentication is required
+    // If room requires approval (not allowing anonymous), and user is not authenticated
+    if (room.requireApproval && !userId) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 }
+      );
+    }
+
+    console.log('🚀 ~ GET ~ room:', room);
     return NextResponse.json(room);
   } catch (error) {
     console.error('Get room by code error:', error);

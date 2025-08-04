@@ -21,6 +21,7 @@ model User {
   songRequests   SongRequest[]   @relation("RequestSender")
   blockedEntries BlockedUser[]   @relation("BlockedViewer")
   feedbacks      UserFeedback[]
+  roomParticipations RoomParticipant[] @relation("ParticipantUser")
 }
 
 model LiveRoom {
@@ -41,6 +42,7 @@ model LiveRoom {
   songRequests    SongRequest[]  @relation("RoomRequests")
   playlistQueue   PlaylistItem[] @relation("RoomPlaylist")
   blockedUsers    BlockedUser[]
+  participants    RoomParticipant[] @relation("RoomParticipants")
 
   @@map("StreamerRoom") // Keep existing table name for migration compatibility
 }
@@ -98,6 +100,23 @@ model BlockedUser {
   @@unique([roomId, userId])
 }
 
+model RoomParticipant {
+  id           String            @id @default(cuid())
+  roomId       String
+  userId       String?           // Null for guest users
+  guestName    String?           // For anonymous/guest users
+  role         ParticipantRole   @default(AUDIENCE)
+  joinedAt     DateTime          @default(now())
+  lastActiveAt DateTime          @default(now())
+  isOnline     Boolean           @default(true)
+
+  room         LiveRoom          @relation("RoomParticipants", fields: [roomId], references: [id], onDelete: Cascade)
+  user         User?             @relation("ParticipantUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId]) // Prevent duplicate user entries
+  @@unique([roomId, guestName]) // Prevent duplicate guest names in same room
+}
+
 model UserFeedback {
   id        String       @id @default(cuid())
   userId    String
@@ -111,6 +130,12 @@ model UserFeedback {
 enum Role {
   USER
   ADMIN
+}
+
+enum ParticipantRole {
+  HOST
+  MODERATOR
+  AUDIENCE
 }
 
 enum RoomStatus {

@@ -20,13 +20,17 @@ interface RoomPageProps {
   songs: Song[];
   users: User[];
   joinRequests?: JoinRequest[];
+  roomId: string;
+  roomCode: string;
 }
 
 export default function RoomPage({
   room,
   songs,
   users,
-  joinRequests = []
+  joinRequests = [],
+  roomId,
+  roomCode
 }: RoomPageProps) {
   console.log('🚀 ~ RoomPage ~ room:', room);
   // Inject animation delay styles
@@ -147,6 +151,8 @@ export default function RoomPage({
           setRoomSettings={setRoomSettings}
           showUsers={showUsers}
           setShowUsers={setShowUsers}
+          roomId={roomId}
+          roomCode={roomCode}
         />
 
         <div className='container mx-auto flex-1 overflow-hidden px-4 py-6'>

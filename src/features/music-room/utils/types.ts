@@ -5,6 +5,7 @@ export interface Room {
   currentUser: {
     role: 'host' | 'moderator' | 'participant';
     nickname: string;
+    avatar?: string;
   };
   settings: RoomSettings;
 }

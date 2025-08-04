@@ -9,3 +9,4 @@ export { default as FeedbackDialog } from './FeedbackDialog';
 // New components
 export { CreateRoomDialog } from './CreateRoomDialog';
 export { RoomsListPage } from './RoomsListPage';
+export { GuestNameDialog } from './GuestNameDialog';

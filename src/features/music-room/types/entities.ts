@@ -27,10 +27,12 @@ export interface LiveRoom {
   songRequests: SongRequest[];
   playlistQueue: PlaylistItem[];
   blockedUsers: BlockedUser[];
+  participants: RoomParticipant[];
   _count?: {
     songRequests?: number;
     playlistQueue?: number;
     blockedUsers?: number;
+    participants?: number;
   };
 }
 
@@ -77,6 +79,19 @@ export interface BlockedUser {
   user: User;
 }
 
+export interface RoomParticipant {
+  id: string;
+  roomId: string;
+  userId?: string;
+  guestName?: string;
+  role: ParticipantRole;
+  joinedAt: Date;
+  lastActiveAt: Date;
+  isOnline: boolean;
+  room?: LiveRoom;
+  user?: User;
+}
+
 export interface UserFeedback {
   id: string;
   userId: string;
@@ -91,6 +106,12 @@ export interface UserFeedback {
 export enum Role {
   USER = 'USER',
   ADMIN = 'ADMIN'
+}
+
+export enum ParticipantRole {
+  HOST = 'HOST',
+  MODERATOR = 'MODERATOR',
+  AUDIENCE = 'AUDIENCE'
 }
 
 export enum RoomStatus {
